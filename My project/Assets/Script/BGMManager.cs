@@ -36,7 +36,7 @@ public class BGMManager : MonoBehaviour
     private AudioSource source;
     private Coroutine fadeRoutine;
     private bool muted;
-
+    private bool hasStartedPlaying;   // 현재 곡이 실제로 재생된 적이 있는지
     private void Awake()
     {
         // 씬 이동 시 중복 생성 방지
@@ -71,19 +71,20 @@ public class BGMManager : MonoBehaviour
             if (muteKey != Key.None && kb[muteKey].wasPressedThisFrame) ToggleMute();
         }
 
-        // 곡이 끝나면 다음 곡으로
+
+        // 재생이 실제로 시작됐는지 감지
+        if (source.isPlaying) hasStartedPlaying = true;
+
+        // 재생된 적이 있는데 지금은 멈춰 있다 = 곡이 끝남
+        // (메뉴의 AudioListener.pause 중에는 BGM이 ignoreListenerPause라 영향 없음)
         if (autoNext && fadeRoutine == null && CurrentIndex >= 0 &&
-            source.clip != null && !source.isPlaying && !IsPausedByBrowser())
+            source.clip != null && hasStartedPlaying && !source.isPlaying)
         {
+            hasStartedPlaying = false;
             Next();
         }
     }
 
-    // 웹빌드에서 브라우저가 소리를 막아 재생이 안 되는 상태와 곡 종료를 구분하기 위한 보조
-    private bool IsPausedByBrowser()
-    {
-        return source.time <= 0.01f && source.timeSamples == 0;
-    }
 
     // ---------- 외부에서 호출 가능한 함수 (UI 버튼 연결용) ----------
     public void Play(int index) { Play(index, true); }
@@ -143,6 +144,7 @@ public class BGMManager : MonoBehaviour
         source.clip = tracks[index].clip;
         CurrentIndex = index;
         source.volume = fade ? 0f : targetVol;
+        hasStartedPlaying = false;
         source.Play();
 
         // 페이드 인
