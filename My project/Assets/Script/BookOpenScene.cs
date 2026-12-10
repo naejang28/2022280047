@@ -63,10 +63,10 @@ public class BookOpenSceneController : MonoBehaviour
             return;
 
         // 1. 키보드 'E' 키 입력 확인
-        bool ePressed = Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
+        bool ePressed = !InputLock.IsLocked && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
 
         // 2. 마우스 좌클릭 입력 확인
-        bool mouseClicked = Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
+        bool mouseClicked = !InputLock.IsLocked && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
 
         // 💡 존 안에 있는 상태에서 E키나 마우스 클릭 중 하나라도 누르면 바로 작동!
         if (ePressed || mouseClicked)

@@ -64,7 +64,7 @@ public class BGMManager : MonoBehaviour
     private void Update()
     {
         var kb = Keyboard.current;
-        if (kb != null)
+        if (kb != null && !InputLock.IsLocked)
         {
             if (nextKey != Key.None && kb[nextKey].wasPressedThisFrame) Next();
             if (prevKey != Key.None && kb[prevKey].wasPressedThisFrame) Previous();

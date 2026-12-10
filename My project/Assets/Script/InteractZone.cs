@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -12,6 +12,7 @@ public class InteractZone : MonoBehaviour
     public GameObject soundObject;        // 💡 딜레이 후 켤 사운드 오브젝트
     public float soundDelay = 1.5f;       // 💡 사운드가 켜질 때까지의 딜레이 시간 (초)
     public bool playOnlyOnce = true;      // 💡 true면 한 번만 재생, false면 매번 재생
+    public bool soundOnClick = true;      // true면 존 안에서 마우스 좌클릭으로도 사운드 재생 (패널은 그대로)
 
     private bool playerNear;
     private bool soundPlayed = false;     // 💡 이미 재생했는지 체크
@@ -51,10 +52,27 @@ public class InteractZone : MonoBehaviour
         }
     }
 
-    private void Update()
+private void Update()
     {
-        if (GameMenu.IsOpen) return;
-        if (!playerNear || Keyboard.current == null || !Keyboard.current.eKey.wasPressedThisFrame) return;
+        if (GameMenu.IsOpen || InputLock.IsLocked) return;
+        if (!playerNear) return;
+
+        bool ePressed = Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
+        bool clicked = soundOnClick && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
+
+        // 마우스 클릭: 패널은 건드리지 않고 사운드만 재생 (문/책 컨트롤러가 클릭으로 애니메이션을 시작하므로 같이 맞춤)
+        if (clicked && !ePressed)
+        {
+            if (soundObject != null && (!playOnlyOnce || !soundPlayed))
+            {
+                soundPlayed = true;
+                StopAllCoroutines();
+                StartCoroutine(ActivateSoundObjectWithDelay());
+            }
+            return;
+        }
+
+        if (!ePressed) return;
 
         bool willBeActive = panel != null ? !panel.activeSelf : true;
 
@@ -64,7 +82,7 @@ public class InteractZone : MonoBehaviour
         if (lockMove && mover != null)
             mover.enabled = !willBeActive;
 
-        // 💡 패널이 열릴 때만 + 아직 안 울렸을 때만(playOnlyOnce 기준) 사운드 딜레이 실행
+        // 패널이 열릴 때만 + 아직 안 울렸을 때만(playOnlyOnce 기준) 사운드 딜레이 실행
         if (willBeActive && soundObject != null)
         {
             if (!playOnlyOnce || !soundPlayed)

@@ -36,7 +36,7 @@ public class GameMenu : MonoBehaviour
         Keyboard key = Keyboard.current;
         if (key == null) return;
 
-        if (key.tabKey.wasPressedThisFrame || key.escapeKey.wasPressedThisFrame)
+        if (!InputLock.IsLocked && (key.tabKey.wasPressedThisFrame || key.escapeKey.wasPressedThisFrame))
             Show(!menu.activeSelf);
 
         if (!menu.activeSelf) return;

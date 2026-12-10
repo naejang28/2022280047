@@ -29,7 +29,7 @@ public class SceneZone : MonoBehaviour
     }
     private void Update()
     {
-        if (playerNear && !opening && Keyboard.current.eKey.wasPressedThisFrame)
+        if (playerNear && !opening && !InputLock.IsLocked && Keyboard.current.eKey.wasPressedThisFrame)
         {
             opening = true;
             if (openSound != null) openSound.Play();

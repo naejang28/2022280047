@@ -124,7 +124,7 @@ public class FirstPersonMover : MonoBehaviour
 
     private void Update()
     {
-        if (!canMove) return;
+        if (!canMove || InputLock.IsLocked) return;
 
         ReadKeys();
         HandleLook();
@@ -286,5 +286,5 @@ public class FirstPersonMover : MonoBehaviour
     public void OnLook(InputValue value) { lookInput = value.Get<Vector2>(); }
 
     public void OnAttack(InputValue value)
-    { if (canMove) Cursor.lockState = CursorLockMode.Locked; }
+    { if (canMove && !InputLock.IsLocked) Cursor.lockState = CursorLockMode.Locked; }
 }

@@ -687,16 +687,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: afd66ff9fd7557a4baa9909572aa9ad1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NetworkSessionManager
-  hallNames:
-  - ExhibitionHall_1
-  - ExhibitionHall_2
-  maxPlayersPerSession: 20
+  appIdHall1: 2b381f84-dc4b-4fd0-966f-62eb5cf40562
+  sessionNameHall1: ExhibitionHall_1
+  maxPlayersHall1: 20
+  displayNameHall1: "1\uAD00"
+  appIdHall2: acf9def1-ac9f-4859-87f2-0dae199aa754
+  sessionNameHall2: ExhibitionHall_2
+  maxPlayersHall2: 10
+  displayNameHall2: "2\uAD00"
+  appendSceneToSessionName: 1
+  joinRetryCount: 1
+  joinRetryDelay: 3
   titleScene: Title
   firstWorldScene: Outside
   worldScenes:
   - Outside
   - SampleScene
   avatarPrefab: {fileID: 2519089167987067143, guid: 9e159e21a4592bf4086e4892e71deb74, type: 3}
+  hudPrefab: {fileID: 7610511353919456523, guid: 3573dc5a1a3171f4c9a2655295180db5, type: 3}
 --- !u!4 &306865132
 Transform:
   m_ObjectHideFlags: 0
