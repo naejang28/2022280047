@@ -44,6 +44,7 @@ public class WebGLImeInputField : MonoBehaviour, ISelectHandler
 
     private TMP_InputField _field;
     private RectTransform _rect;
+    private CanvasGroup _hideGroup; // 오버레이가 열린 동안 TMP 글자(입력·placeholder)를 통째로 숨기는 용도
     private Vector2Int _lastScreen;
     private Rect _lastRect;
 
@@ -64,6 +65,12 @@ public class WebGLImeInputField : MonoBehaviour, ISelectHandler
             // 실제 편집은 HTML input이 담당하고, TMP_InputField는 표시용으로만 쓴다.
             _field.readOnly = true;
             _field.shouldHideMobileInput = true;
+
+            // TMP_InputField는 텍스트가 바뀔 때마다 placeholder를 스스로 다시 켠다(UpdateLabel).
+            // enabled 토글로는 못 막아서 HTML 입력창의 placeholder와 글자가 겹쳐 보였다 → CanvasGroup 알파로 숨긴다.
+            Transform holder = _field.textViewport != null ? _field.textViewport : _field.transform;
+            _hideGroup = holder.GetComponent<CanvasGroup>();
+            if (_hideGroup == null) _hideGroup = holder.gameObject.AddComponent<CanvasGroup>();
         }
     }
 
@@ -182,8 +189,7 @@ public class WebGLImeInputField : MonoBehaviour, ISelectHandler
 
     private void SetTmpTextVisible(bool visible)
     {
-        if (_field.textComponent != null) _field.textComponent.enabled = visible;
-        if (_field.placeholder != null) _field.placeholder.enabled = visible && string.IsNullOrEmpty(_field.text);
+        if (_hideGroup != null) _hideGroup.alpha = visible ? 1f : 0f;
     }
 
     /// <summary>입력 영역의 화면 좌표(px, 좌하단 원점).</summary>
