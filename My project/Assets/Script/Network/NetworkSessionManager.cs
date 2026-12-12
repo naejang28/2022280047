@@ -10,6 +10,24 @@ using UnityEngine.SceneManagement;
 public static class PlayerProfile
 {
     public static string Nickname = "";
+
+    /// <summary>닉네임 정리: 제어문자/리치텍스트(&lt; &gt;) 제거, 공백 정리, 길이 제한. 결과가 비면 null.</summary>
+    public static string Sanitize(string raw, int maxLength = 12)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return null;
+
+        var sb = new System.Text.StringBuilder(raw.Length);
+        foreach (char c in raw)
+        {
+            if (char.IsControl(c) || c == '<' || c == '>') continue;
+            sb.Append(c);
+            if (sb.Length >= maxLength) break;
+        }
+
+        string s = sb.ToString().Trim();
+        return s.Length == 0 ? null : s;
+    }
+
 }
 
 public enum JoinResult
@@ -56,14 +74,12 @@ public class NetworkSessionManager : MonoBehaviour
     [SerializeField] private string appIdHall1 = "";
     [SerializeField] private string sessionNameHall1 = "ExhibitionHall_1";
     [SerializeField] private int maxPlayersHall1 = 20;
-    [SerializeField] private string displayNameHall1 = "1관";
 
     [Header("2관 (Hall 2)")]
     [Tooltip("2관용 Photon Fusion App ID. 비워 두면 PhotonAppSettings 에셋의 기본 App ID를 사용합니다(테스트용).")]
     [SerializeField] private string appIdHall2 = "";
     [SerializeField] private string sessionNameHall2 = "ExhibitionHall_2";
     [SerializeField] private int maxPlayersHall2 = 10;
-    [SerializeField] private string displayNameHall2 = "2관";
 
     [Header("Session")]
     [Tooltip("true: 세션 이름 뒤에 씬 이름을 붙여 씬별로 세션을 분리합니다. (예: ExhibitionHall_1_Outside)")]
@@ -164,7 +180,8 @@ public class NetworkSessionManager : MonoBehaviour
         return m;
     }
 
-    public string GetHallDisplayName(int hall) => hall == 1 ? displayNameHall2 : displayNameHall1;
+    /// <summary>화면에 표시하는 이름. 인덱스 0 = 1서버, 1 = 2서버.</summary>
+    public string GetHallDisplayName(int hall) => hall == 1 ? "2서버" : "1서버";
     public int GetHallMaxPlayers(int hall) => hall == 1 ? maxPlayersHall2 : maxPlayersHall1;
 
     // ───────────────────────── 최초 입장 (타이틀 → 첫 월드 씬) ─────────────────────────
@@ -179,7 +196,7 @@ public class NetworkSessionManager : MonoBehaviour
             if (attempt > 0)
             {
                 string reason = result == JoinResult.AllSessionsFull
-                    ? $"{GetHallDisplayName(0)}·{GetHallDisplayName(1)}이 모두 만석입니다."
+                    ? $"{GetHallDisplayName(0)}·{GetHallDisplayName(1)}가 모두 만석입니다."
                     : "연결에 실패했습니다.";
                 onStatus?.Invoke($"{reason}\n{joinRetryDelay:0}초 후 다시 시도합니다... ({attempt}/{joinRetryCount})");
                 await DelayRealtime(joinRetryDelay);
@@ -208,7 +225,7 @@ public class NetworkSessionManager : MonoBehaviour
         if (backend != null && backend.HasLivePresence &&
             backend.GetHallCount(targetHall + 1) >= GetHallMaxPlayers(targetHall))
         {
-            Notice?.Invoke($"{targetName}이 만석이라 이동할 수 없습니다.");
+            Notice?.Invoke($"{targetName}가 만석이라 이동할 수 없습니다.");
             return SwitchResult.TargetFull;
         }
 
@@ -220,7 +237,7 @@ public class NetworkSessionManager : MonoBehaviour
 
         try
         {
-            Notice?.Invoke($"{targetName}으로 이동하는 중입니다...");
+            Notice?.Invoke($"{targetName}로 이동하는 중입니다...");
             await ShutdownCurrentAsync();
 
             AttemptResult r = await TryConnectHallAsync(targetHall, sceneName, sceneIndex);
@@ -231,8 +248,8 @@ public class NetworkSessionManager : MonoBehaviour
             }
 
             bool full = r == AttemptResult.Full || r == AttemptResult.CcuLimit;
-            string reason = full ? $"{targetName}이 만석입니다." : $"{targetName} 연결에 실패했습니다.";
-            Notice?.Invoke($"{reason} {fromName}으로 돌아갑니다...");
+            string reason = full ? $"{targetName}가 만석입니다." : $"{targetName} 연결에 실패했습니다.";
+            Notice?.Invoke($"{reason} {fromName}로 돌아갑니다...");
 
             // 원래 관으로 복구
             AttemptResult back = await TryConnectHallAsync(fromHall, sceneName, sceneIndex);
@@ -246,7 +263,7 @@ public class NetworkSessionManager : MonoBehaviour
             JoinResult any = await ConnectAsync(sceneName, fromHall, s => Notice?.Invoke(s));
             if (any == JoinResult.Success) return SwitchResult.Failed;
 
-            _pendingMessage = "관 이동 중 연결이 끊어졌습니다. 다시 입장해 주세요.";
+            _pendingMessage = "서버 이동 중 연결이 끊어졌습니다. 다시 입장해 주세요.";
             SceneManager.LoadScene(titleScene);
             return SwitchResult.RestoreFailed;
         }
@@ -341,8 +358,8 @@ public class NetworkSessionManager : MonoBehaviour
                 {
                     int next = (preferredHall + i + 1) % HallCount;
                     onStatus?.Invoke(full
-                        ? $"{GetHallDisplayName(hall)}이 만석이어서 {GetHallDisplayName(next)}으로 입장 중입니다..."
-                        : $"{GetHallDisplayName(hall)} 연결에 실패하여 {GetHallDisplayName(next)}으로 입장 중입니다...");
+                        ? $"{GetHallDisplayName(hall)}가 만석이어서 {GetHallDisplayName(next)}로 입장 중입니다..."
+                        : $"{GetHallDisplayName(hall)} 연결에 실패하여 {GetHallDisplayName(next)}로 입장 중입니다...");
                 }
             }
 

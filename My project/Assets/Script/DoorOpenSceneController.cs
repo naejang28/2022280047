@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
@@ -22,6 +22,9 @@ public class DoorOpenSceneController : MonoBehaviour
 
     private bool playingEffect = false;
     private float timer = 0f;
+    private CharacterController _pinCC;
+    private Vector3 _pinPos;
+    private bool _pinned;
     private bool isInsideZone = false; // 플레이어가 존(Zone) 콜라이더 안에 있는지 여부
 
     void Start()
@@ -41,7 +44,7 @@ public class DoorOpenSceneController : MonoBehaviour
         if (other.CompareTag("Player") || other.name.Contains("Player"))
         {
             isInsideZone = true;
-            Debug.Log("존(Zone) 진입: E키 또는 마우스 클릭으로 상호작용 가능");
+            Debug.Log("존(Zone) 진입: E키로 상호작용 가능");
         }
     }
 
@@ -65,14 +68,11 @@ public class DoorOpenSceneController : MonoBehaviour
         if (!isInsideZone)
             return;
 
-        // 1. 키보드 'E' 키 입력 확인
+        // 키보드 'E' 키 입력만 허용 (마우스 좌클릭은 사용하지 않음)
         bool ePressed = !InputLock.IsLocked && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
 
-        // 2. 마우스 좌클릭 입력 확인
-        bool mouseClicked = !InputLock.IsLocked && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
-
         // 💡 존 안에 있는 상태에서 E키나 마우스 클릭 중 하나라도 누르면 바로 작동!
-        if (ePressed || mouseClicked)
+        if (ePressed)
         {
             Debug.Log("존 안에서 상호작용 입력 감지: 문 열림 연출 시작");
             StartDoorEffect();
@@ -82,8 +82,21 @@ public class DoorOpenSceneController : MonoBehaviour
     // 연출 시작 공통 로직 (조작 제한 및 애니메이션/파티클 재생)
     void StartDoorEffect()
     {
+        // E를 누른 순간 가장 먼저 문 패널(Plane096/097 등)의 MeshCollider를 끈다. 이후 플레이어는 문에 밀리지 않는다.
+        if (doorAnimator != null)
+            foreach (var col in doorAnimator.GetComponentsInChildren<Collider>(true))
+                if (!col.isTrigger) col.enabled = false;
+        Physics.SyncTransforms();
+
         // 1. 플레이어 및 카메라 이동/시점 조작 제한 (못 움직이게 고정)
         SetControllersEnabled(false);
+
+        // 연출 중 플레이어 위치 고정(어떤 이유로든 밀려 날아가지 않게)
+        if (playerController != null)
+        {
+            _pinCC = playerController.GetComponent<CharacterController>();
+            if (_pinCC != null) { _pinPos = _pinCC.transform.position; _pinned = true; }
+        }
 
         // 2. 마우스 커서 설정
         Cursor.visible = false;
@@ -112,6 +125,7 @@ public class DoorOpenSceneController : MonoBehaviour
 
     void LateUpdate()
     {
+        PinPlayer();
         if (!playingEffect || fullscreenMaterial == null || doorAnimator == null)
             return;
 
@@ -149,6 +163,17 @@ public class DoorOpenSceneController : MonoBehaviour
             Debug.Log("연출 완료: 씬 이동 실행 -> " + SceneName);
             SceneFader.Go(SceneName);
         }
+    }
+
+    void PinPlayer()
+    {
+        if (!_pinned || _pinCC == null) return;
+        var t = _pinCC.transform;
+        if ((t.position - _pinPos).sqrMagnitude < 0.0001f) return;
+        _pinCC.enabled = false;
+        t.position = _pinPos;
+        _pinCC.enabled = true;
+        Physics.SyncTransforms();
     }
 
     // 컨트롤러 활성화/비활성화 일괄 처리 함수

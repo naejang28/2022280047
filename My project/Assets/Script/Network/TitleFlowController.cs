@@ -76,7 +76,7 @@ public class TitleFlowController : MonoBehaviour
             return;
         }
 
-        string nick = nicknameInput.text.Trim();
+        string nick = PlayerProfile.Sanitize(nicknameInput.text, maxNicknameLength) ?? "";
         if (string.IsNullOrEmpty(nick))
         {
             if (autoAssignDefaultNickname)

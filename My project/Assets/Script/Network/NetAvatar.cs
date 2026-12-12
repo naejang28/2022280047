@@ -40,16 +40,39 @@ public class NetAvatar : NetworkBehaviour
     [Networked, OnChangedRender(nameof(OnNicknameChanged))]
     public NetworkString<_32> Nickname { get; set; }
 
+    // ── 내가 그린 캐릭터 동기화(블록마다 NetworkObject 없이 압축 바이트 1묶음) ──
+    [Networked, Capacity(BlockCharacterPacker.MaxPacked)]
+    public NetworkArray<byte> CustomBlocks => default;
+
+    /// <summary>CustomBlocks에서 실제로 쓰는 길이. 0이면 기본 캐릭터.</summary>
+    [Networked] public int CustomLength { get; set; }
+
+    /// <summary>캐릭터를 다시 보낼 때마다 증가. 바뀌면 상대 화면이 캐릭터를 다시 만든다.</summary>
+    [Networked, OnChangedRender(nameof(OnCustomChanged))] public int CustomVersion { get; set; }
+
+    private float _origCanvasY;   // 기본 상태 닉네임 캔버스 높이(원격 아바타의 캐릭터 복구용)
+
     private Transform _localPlayer;
+
+    // 3인칭: 몸이 이동 방향을 향하도록 부드럽게 회전시키는 상태값
+    private float _faceYaw;
+    private Vector3 _lastFacePos;
+    private bool _facingInit;
+    private const float FaceTurnSpeed = 720f;   // 도/초
+    private const float FaceMinSpeed = 0.3f;    // m/초 이상 움직일 때만 방향 갱신
+
 
     public override void Spawned()
     {
+        var cv = transform.Find("VisualRoot/NicknameCanvas");
+        _origCanvasY = cv != null ? cv.localPosition.y : 0f;
+
         if (HasStateAuthority)
         {
             Nickname = PlayerProfile.Nickname;
             gameObject.name = "NetAvatar (Local)";
             Local = this;
-            if (visualRoot != null) visualRoot.SetActive(false);
+            SyncLocalVisibility();
         }
         else
         {
@@ -58,6 +81,9 @@ public class NetAvatar : NetworkBehaviour
 
         // 늦게 입장한 클라이언트도 현재 닉네임이 바로 보이도록 최초 1회 수동 갱신
         UpdateNicknameLabel();
+
+        // 늦게 입장한 클라이언트: 이미 설정된 상대 캐릭터가 있으면 바로 적용
+        if (!HasStateAuthority && CustomLength > 0) ApplyRemoteCustom();
     }
 
     public override void Despawned(NetworkRunner runner, bool hasState)
@@ -105,6 +131,8 @@ public class NetAvatar : NetworkBehaviour
 
     private void Update()
     {
+        SyncLocalVisibility();
+
         if (!HasStateAuthority || Object == null || !Object.IsValid) return;
         if (InputLock.IsLocked || GameMenu.IsOpen) return;
 
@@ -130,12 +158,91 @@ public class NetAvatar : NetworkBehaviour
         if (heartReaction != null) heartReaction.Play();
     }
 
-    public override void FixedUpdateNetwork()
+public override void FixedUpdateNetwork()
     {
         if (!HasStateAuthority) return;
 
+        // 3인칭에서는 LateUpdate가 프레임 단위로 위치/방향을 갱신한다(틱 단위 갱신은 로컬 몸체가 끊겨 보임).
+        if (ThirdPersonCamera.IsActive) return;
+
+        _facingInit = false;
         if (TryGetLocalPose(out Vector3 pos, out float yaw))
             transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
+    }
+
+private void LateUpdate()
+    {
+        if (!HasStateAuthority || Object == null || !Object.IsValid || !ThirdPersonCamera.IsActive) return;
+        if (!TryGetLocalPose(out Vector3 pos, out float yaw)) return;
+
+        float dt = Time.deltaTime;
+        if (!_facingInit)
+        {
+            _faceYaw = yaw;
+            _lastFacePos = pos;
+            _facingInit = true;
+        }
+        else if (dt > 0f)
+        {
+            Vector3 d = pos - _lastFacePos;
+            d.y = 0f;
+            if (d.magnitude / dt > FaceMinSpeed)
+                _faceYaw = Mathf.MoveTowardsAngle(_faceYaw, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, FaceTurnSpeed * dt);
+            _lastFacePos = pos;
+        }
+
+        transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, _faceYaw, 0f));
+    }
+
+    /// <summary>내 아바타 몸체는 3인칭일 때만 보인다(1인칭에서는 카메라를 가리므로 숨김).</summary>
+    private void SyncLocalVisibility()
+    {
+        if (!HasStateAuthority || visualRoot == null) return;
+        // 내 닉네임은 숨긴다(말풍선/하트는 유지). 다른 플레이어의 닉네임은 그대로 보인다.
+        if (nicknameText != null && nicknameText.enabled) nicknameText.enabled = false;
+        bool show = ThirdPersonCamera.IsActive;
+        if (visualRoot.activeSelf != show) visualRoot.SetActive(show);
+    }
+
+
+    // ───────────────────────── 내가 그린 캐릭터 동기화 ─────────────────────────
+
+    /// <summary>내 캐릭터를 전송한다. null/빈 배열이면 기본 캐릭터로 되돌림. 본인(StateAuthority)만 가능.</summary>
+    public void PublishCustomCharacter(byte[] packed)
+    {
+        if (!HasStateAuthority || Object == null || !Object.IsValid) return;
+
+        if (packed == null || packed.Length == 0 || packed.Length > BlockCharacterPacker.MaxPacked)
+        {
+            if (CustomLength != 0) { CustomLength = 0; CustomVersion++; }
+            return;
+        }
+        CustomBlocks.CopyFrom(packed, 0, packed.Length);
+        CustomLength = packed.Length;
+        CustomVersion++;
+    }
+
+    // [Networked] CustomVersion이 바뀌면 호출. 내 화면은 BlockCharacterApplier가 직접 처리하므로 상대 화면만 갱신.
+    private void OnCustomChanged()
+    {
+        if (!HasStateAuthority) ApplyRemoteCustom();
+    }
+
+    private void ApplyRemoteCustom()
+    {
+        BlockCharacterData data = null;
+        int len = CustomLength;
+        if (len > 0 && len <= BlockCharacterPacker.MaxPacked)
+        {
+            byte[] all = CustomBlocks.ToArray();
+            if (all.Length >= len)
+            {
+                var buf = new byte[len];
+                System.Array.Copy(all, buf, len);
+                data = BlockCharacterPacker.Unpack(buf, len);   // 검증 실패 시 null -> 기본 캐릭터
+            }
+        }
+        BlockCharacterApplier.ApplyTo(this, data, _origCanvasY);
     }
 
     // [Networked] Nickname이 바뀌면 모든 클라이언트에서 호출됨
@@ -146,7 +253,7 @@ public class NetAvatar : NetworkBehaviour
 
     private void UpdateNicknameLabel()
     {
-        if (nicknameText != null) nicknameText.text = Nickname.ToString();
+        if (nicknameText != null) nicknameText.text = PlayerProfile.Sanitize(Nickname.ToString()) ?? "관람객";
     }
 
     /// <summary>현재 씬의 로컬 Player(Tag: Player)의 발 위치와 바라보는 방향(yaw)을 구한다.</summary>

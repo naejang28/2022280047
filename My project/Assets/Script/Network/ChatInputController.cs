@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -54,6 +54,45 @@ public class ChatInputController : MonoBehaviour
 
         inputRoot.SetActive(false);
         if (sentEchoText != null) sentEchoText.gameObject.SetActive(false);
+        BuildKeyHints();
+        BuildChatLog();
+    }
+
+    private void BuildChatLog()
+    {
+        if (collapsedBar == null) return;
+        var src = collapsedBar.GetComponentInChildren<TMP_Text>(true);
+        var area = collapsedBar.transform.parent as RectTransform;
+        if (src == null || area == null || area.parent == null) return;
+        ChatLogPanel.Create((RectTransform)area.parent, src.font, area.anchoredPosition + new Vector2(0f, area.sizeDelta.y + 10f));
+    }
+
+    private GameObject _hints;
+
+    // 채팅 바 오른쪽에 조작 키 안내 표시 (바와 같은 폰트/색 사용)
+    private void BuildKeyHints()
+    {
+        if (collapsedBar == null) return;
+        var src = collapsedBar.GetComponentInChildren<TMP_Text>(true);
+        if (src == null) return;
+        _hints = Instantiate(src.gameObject, collapsedBar.transform.parent.parent);
+        _hints.name = "KeyHints";
+        var rt = (RectTransform)_hints.transform;
+        rt.anchorMin = rt.anchorMax = new Vector2(1f, 0f);
+        rt.pivot = new Vector2(1f, 0f);
+        rt.anchoredPosition = new Vector2(-28f, 28f);
+        rt.sizeDelta = new Vector2(1300f, 90f);
+        var tmp = _hints.GetComponent<TMP_Text>();
+        string sep = "  <color=#6F7A8C>|</color>  ";
+        string K(string name, string key) => name + " <b><color=#FFD94C>" + key + "</color></b>";
+        tmp.text = string.Join(sep, K("이동", "WASD"), K("달리기", "Shift"), K("앉기", "Ctrl"), K("점프", "Space"), K("1인칭/3인칭", "V"))
+            + "\n" + string.Join(sep, K("어깨 시점 변경", "Z"), K("시점 거리", "휠 업/다운"), K("캐릭터 설정", "C"), K("마우스 커서", "Alt"), K("메뉴", "Esc/Tab"));
+        tmp.richText = true;
+        tmp.enableAutoSizing = false;
+        tmp.fontSize = 18f;
+        tmp.textWrappingMode = TextWrappingModes.NoWrap;
+        tmp.alignment = TextAlignmentOptions.BottomRight;
+        tmp.raycastTarget = false;
     }
 
     private void OnEnable()
@@ -86,6 +125,7 @@ public class ChatInputController : MonoBehaviour
         {
             bool showBar = !IsOpen && !GameMenu.IsOpen;
             if (collapsedBar.gameObject.activeSelf != showBar) collapsedBar.gameObject.SetActive(showBar);
+            if (_hints != null && _hints.activeSelf != showBar) _hints.SetActive(showBar);
         }
 
         var kb = Keyboard.current;
@@ -204,6 +244,8 @@ public class ChatInputController : MonoBehaviour
 
     private void ShowEcho(string message)
     {
+        return;   // 채팅 로그가 대신 표시하므로 '나: ...' 에코는 쓰지 않는다.
+#pragma warning disable CS0162
         if (sentEchoText == null) return;
         sentEchoText.text = $"나: {message}";
         sentEchoText.gameObject.SetActive(true);

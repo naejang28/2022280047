@@ -3075,7 +3075,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DropdownTooltip
   panel: {fileID: 211891408}
   text: {fileID: 569628656}
-  offset: {x: -400, y: 0}
+  offset: {x: -300, y: 0}
+  gapFromDropdown: 240
 --- !u!114 &211891410
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3448,6 +3449,7 @@ MonoBehaviour:
   soundObject: {fileID: 466283037}
   soundDelay: 1
   playOnlyOnce: 1
+  soundOnClick: 1
 --- !u!65 &240303230
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3559,6 +3561,7 @@ MonoBehaviour:
   soundObject: {fileID: 1780825462}
   soundDelay: 0
   playOnlyOnce: 1
+  soundOnClick: 1
 --- !u!114 &240303236
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3577,6 +3580,7 @@ MonoBehaviour:
   soundObject: {fileID: 538762680}
   soundDelay: 0.5
   playOnlyOnce: 1
+  soundOnClick: 1
 --- !u!1001 &240626268
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -16789,9 +16793,9 @@ MonoBehaviour:
   crouchStepVolume: 0.1
   pitchRange: {x: 1.5, y: 2}
   sfxGroup: {fileID: 75558343670256707, guid: 240b3c275c67f5f418e574d17dbf20f5, type: 2}
-  walkSpeed: 5
-  runSpeed: 8
-  crouchSpeed: 2
+  walkSpeed: 6
+  runSpeed: 10
+  crouchSpeed: 3
   lookSpeed: 0.1
   cam: {fileID: 330585546}
   canMove: 1
@@ -22646,6 +22650,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 997d090f3c6799148af2d904823e8399, type: 3}
       insertIndex: -1
       addedObject: {fileID: 988561909}
+    - targetCorrespondingSourceObject: {fileID: -3668824694198911907, guid: 997d090f3c6799148af2d904823e8399, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1296203794}
+    - targetCorrespondingSourceObject: {fileID: -1487534323256483478, guid: 997d090f3c6799148af2d904823e8399, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2062204256}
   m_SourcePrefab: {fileID: 100100000, guid: 997d090f3c6799148af2d904823e8399, type: 3}
 --- !u!1 &988561902 stripped
 GameObject:
@@ -23549,11 +23559,11 @@ RectTransform:
   - {fileID: 1852400232}
   m_Father: {fileID: 1666025356}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 1, y: 1}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 400, y: 50}
-  m_Pivot: {x: 1, y: 1}
+  m_Pivot: {x: 0, y: 1}
 --- !u!114 &1042586708
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28133,6 +28143,33 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1294591479}
   m_CullTransparentMesh: 1
+--- !u!1 &1296203792 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -3668824694198911907, guid: 997d090f3c6799148af2d904823e8399, type: 3}
+  m_PrefabInstance: {fileID: 988561901}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &1296203794
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1296203792}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 2226654038722668306, guid: 997d090f3c6799148af2d904823e8399, type: 3}
 --- !u!1001 &1305687985
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -44438,6 +44475,33 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 37b160c43c7be0b43b810ca8848b30f7, type: 3}
   m_PrefabInstance: {fileID: 2059774894}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2062204254 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -1487534323256483478, guid: 997d090f3c6799148af2d904823e8399, type: 3}
+  m_PrefabInstance: {fileID: 988561901}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &2062204256
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2062204254}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 5090707024999340254, guid: 997d090f3c6799148af2d904823e8399, type: 3}
 --- !u!1 &2062762162 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 75f1abff2eb7d93458388cec1f79d56c, type: 3}
@@ -44953,9 +45017,6 @@ MonoBehaviour:
   fadeTime: 1
   autoNext: 1
   keepAcrossScenes: 1
-  nextKey: 0
-  prevKey: 0
-  muteKey: 0
 --- !u!82 &2112260244
 AudioSource:
   m_ObjectHideFlags: 0

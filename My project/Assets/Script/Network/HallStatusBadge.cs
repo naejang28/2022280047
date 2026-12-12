@@ -22,10 +22,21 @@ public class HallStatusBadge : MonoBehaviour
     [SerializeField] private Color hall2Color = new Color(1f, 0.72f, 0.4f);
 
     private float _nextRefresh;
+    private CanvasGroup _group;
+    private bool _hidden;
 
     private void Awake()
     {
         if (switchButton != null) switchButton.onClick.AddListener(OnSwitchClicked);
+        // 우측 상단 모서리에 딱 붙임 (프리팹 오프셋 -24 무시)
+        var rt = transform as RectTransform;
+        if (rt != null)
+        {
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 1f);
+            rt.anchoredPosition = Vector2.zero;
+        }
+        _group = GetComponent<CanvasGroup>();
+        if (_group == null) _group = gameObject.AddComponent<CanvasGroup>();
     }
 
     private void OnEnable()
@@ -35,6 +46,16 @@ public class HallStatusBadge : MonoBehaviour
 
     private void Update()
     {
+        // 게임 메뉴가 열려 있을 때만 보인다. 캐릭터 설정 패널(전체 화면)이 열려 있는 동안은 오른쪽 위 버튼을 가리므로 숨긴다.
+        bool hide = !GameMenu.IsOpen || CharacterSettingsMenu.IsPanelOpen;
+        if (hide != _hidden)
+        {
+            _hidden = hide;
+            _group.alpha = hide ? 0f : 1f;
+            _group.interactable = !hide;
+            _group.blocksRaycasts = !hide;
+        }
+
         if (Time.unscaledTime < _nextRefresh) return;
         _nextRefresh = Time.unscaledTime + refreshInterval;
         Refresh();
@@ -62,17 +83,17 @@ public class HallStatusBadge : MonoBehaviour
             {
                 int c1 = backend.GetHallCount(1);
                 int c2 = backend.GetHallCount(2);
-                countLabel.text = $"전체 {c1 + c2}명 · {mgr.GetHallDisplayName(0)} {c1} / {mgr.GetHallDisplayName(1)} {c2}";
+                countLabel.text = $"{mgr.GetHallDisplayName(0)} {c1}명 / {mgr.GetHallDisplayName(1)} {c2}명";
             }
             else
             {
                 int n = mgr.CurrentSessionPlayerCount;
-                countLabel.text = n > 0 ? $"현재 관 {n}명 (합산 서버 미연결)" : "인원 확인 중...";
+                countLabel.text = n > 0 ? $"현재 서버 {n}명 (합산 집계 미연결)" : "인원 확인 중...";
             }
         }
 
         if (switchButton != null) switchButton.interactable = mgr.InSession && !busy;
-        if (switchButtonLabel != null) switchButtonLabel.text = busy ? "이동 중" : $"{mgr.GetHallDisplayName(other)} 이동";
+        if (switchButtonLabel != null) switchButtonLabel.text = busy ? "이동 중" : $"{mgr.GetHallDisplayName(other)}로 이동";
     }
 
     private async void OnSwitchClicked()

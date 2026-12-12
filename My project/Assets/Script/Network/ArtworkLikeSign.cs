@@ -41,8 +41,9 @@ public class ArtworkLikeSign : MonoBehaviour
     [Header("Look")]
     [SerializeField] private Color normalColor = Color.white;
     [SerializeField] private Color likedColor = new Color(1f, 0.42f, 0.55f);
-    [Tooltip("true: 카메라를 향해 Y축으로만 회전")]
-    [SerializeField] private bool billboardYOnly = true;
+    [Tooltip("체크: 플레이어(카메라) 쪽으로 Y축 회전  /  체크 해제: 회전하지 않고 씬에 배치한 방향 그대로 고정")]
+    [UnityEngine.Serialization.FormerlySerializedAs("billboardYOnly")]
+    [SerializeField] private bool rotateToFaceCamera = true;
 
     private Transform _player;
     private Camera _cam;
@@ -108,7 +109,7 @@ public class ArtworkLikeSign : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (!billboardYOnly) return;
+        if (!rotateToFaceCamera) return;
         if (_cam == null || !_cam.isActiveAndEnabled) _cam = Camera.main;
         if (_cam == null) return;
 

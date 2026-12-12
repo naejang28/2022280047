@@ -16,6 +16,7 @@ public class GameMenu : MonoBehaviour
     {
         IsOpen = false;
         Time.timeScale = 1f;
+        AudioListener.pause = false;
         menu.SetActive(false);
 
         var sound = SoundSettings.Instance;
@@ -46,14 +47,13 @@ public class GameMenu : MonoBehaviour
     public void Close()
     { Show(false); }
 
-    private void Show(bool open)
+    public void Show(bool open)
     {
         IsOpen = open;
         menu.SetActive(open);
         mover.canMove = !open;
 
-        Time.timeScale = open ? 0f : 1f;
-        AudioListener.pause = open;          // BGM 제외 모든 소리 일시정지 / 재개
+        // 메뉴가 열려도 게임(시간/소리/네트워크)은 멈추지 않는다. 내 이동/시점 입력만 잠긴다.
 
         Cursor.lockState = open ? CursorLockMode.None : CursorLockMode.Locked;
         Cursor.visible = open;

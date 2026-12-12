@@ -5,18 +5,18 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(CharacterController))]
 public class FirstPersonMover : MonoBehaviour
 {
-    [Header("¹ß¼Ò¸®")]
-    public AudioClip[] footstepSounds;                 // ¿©·¯ °³ ³ÖÀ¸¸é ·£´ý Àç»ý
+    [Header("ï¿½ß¼Ò¸ï¿½")]
+    public AudioClip[] footstepSounds;                 // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½
     [Range(0f, 1f)] public float walkStepVolume = 0.5f;
     [Range(0f, 1f)] public float runStepVolume = 0.8f;
     [Range(0f, 1f)] public float crouchStepVolume = 0.2f;
-    public Vector2 pitchRange = new Vector2(0.95f, 1.05f);   // À½³ôÀÌ¸¦ »ìÂ¦ ·£´ýÀ¸·Î (¹Ýº¹°¨ °¨¼Ò)
+    public Vector2 pitchRange = new Vector2(0.95f, 1.05f);   // ï¿½ï¿½ï¿½ï¿½ï¿½Ì¸ï¿½ ï¿½ï¿½Â¦ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ (ï¿½Ýºï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½)
     public AudioMixerGroup sfxGroup;
     private AudioSource stepSource;
     private int lastStepIndex;
     private int lastClipIndex = -1;
 
-    [Header("ÀÌµ¿")]
+    [Header("ï¿½Ìµï¿½")]
     public float walkSpeed = 4f;
     public float runSpeed = 7f;
     public float crouchSpeed = 2f;
@@ -24,55 +24,55 @@ public class FirstPersonMover : MonoBehaviour
     public Transform cam;
     public bool canMove = true;
 
-    [Header("Å° ¼³Á¤ (Input Actions ºÒÇÊ¿ä)")]
+    [Header("Å° ï¿½ï¿½ï¿½ï¿½ (Input Actions ï¿½ï¿½ï¿½Ê¿ï¿½)")]
     public Key runKey = Key.LeftShift;
     public Key crouchKey = Key.LeftCtrl;
     public Key jumpKey = Key.Space;
 
-    [Header("°¡¼Ó / °¨¼Ó")]
+    [Header("ï¿½ï¿½ï¿½ï¿½ / ï¿½ï¿½ï¿½ï¿½")]
     public float acceleration = 12f;
     public float deceleration = 14f;
     public float airControl = 0.3f;
 
-    [Header("Á¡ÇÁ / Áß·Â")]
+    [Header("ï¿½ï¿½ï¿½ï¿½ / ï¿½ß·ï¿½")]
     public float jumpHeight = 1.0f;
     public float gravity = -20f;
 
-    [Header("¾É±â")]
+    [Header("ï¿½É±ï¿½")]
     public float standHeight = 1.8f;
     public float crouchHeight = 1.0f;
     public float crouchTransitionSpeed = 8f;
     public float standCamY = 1.6f;
     public float crouchCamY = 0.9f;
 
-    [Header("Èçµé¸² - °È±â")]
+    [Header("ï¿½ï¿½é¸² - ï¿½È±ï¿½")]
     public bool enableBob = true;
-    public float walkBobFrequency = 1.6f;   // °ÉÀ½ ÁÖ±â (Å¬¼ö·Ï ºü¸£°Ô Èçµé¸²)
-    public float walkBobY = 0.025f;         // »óÇÏ Å©±â
-    public float walkBobX = 0.015f;         // ÁÂ¿ì Å©±â
-    public float walkBobRoll = 0.4f;        // ÁÂ¿ì ±â¿ï±â(µµ)
+    public float walkBobFrequency = 1.6f;   // ï¿½ï¿½ï¿½ï¿½ ï¿½Ö±ï¿½ (Å¬ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½é¸²)
+    public float walkBobY = 0.025f;         // ï¿½ï¿½ï¿½ï¿½ Å©ï¿½ï¿½
+    public float walkBobX = 0.015f;         // ï¿½Â¿ï¿½ Å©ï¿½ï¿½
+    public float walkBobRoll = 0.4f;        // ï¿½Â¿ï¿½ ï¿½ï¿½ï¿½ï¿½(ï¿½ï¿½)
 
-    [Header("Èçµé¸² - ´Þ¸®±â")]
+    [Header("ï¿½ï¿½é¸² - ï¿½Þ¸ï¿½ï¿½ï¿½")]
     public float runBobFrequency = 1.9f;
     public float runBobY = 0.05f;
     public float runBobX = 0.03f;
     public float runBobRoll = 0.9f;
 
-    [Header("Èçµé¸² - °øÅë")]
-    public float bobBlendSpeed = 10f;       // Èçµé¸² Å©±â°¡ ¹Ù²î´Â ºÎµå·¯¿ò
-    public float bobReturnSpeed = 8f;       // ¸ØÃèÀ» ¶§ ¿øÀ§Ä¡·Î µ¹¾Æ¿À´Â ¼Óµµ
+    [Header("ï¿½ï¿½é¸² - ï¿½ï¿½ï¿½ï¿½")]
+    public float bobBlendSpeed = 10f;       // ï¿½ï¿½é¸² Å©ï¿½â°¡ ï¿½Ù²ï¿½ï¿½ ï¿½Îµå·¯ï¿½ï¿½
+    public float bobReturnSpeed = 8f;       // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Ä¡ï¿½ï¿½ ï¿½ï¿½ï¿½Æ¿ï¿½ï¿½ï¿½ ï¿½Óµï¿½
 
-    [Header("´Þ¸®±â ½Ã¾ß°¢(FOV)")]
-    public Camera cameraComponent;          // ºñ¿öµÎ¸é cam¿¡¼­ ÀÚµ¿ °Ë»ö
+    [Header("ï¿½Þ¸ï¿½ï¿½ï¿½ ï¿½Ã¾ß°ï¿½(FOV)")]
+    public Camera cameraComponent;          // ï¿½ï¿½ï¿½ï¿½Î¸ï¿½ camï¿½ï¿½ï¿½ï¿½ ï¿½Úµï¿½ ï¿½Ë»ï¿½
     public float walkFov = 60f;
     public float runFov = 68f;
     public float fovSpeed = 8f;
 
-    [Header("Á¡ÇÁ º¸Á¤")]
+    [Header("ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½")]
     public float coyoteTime = 0.1f;
     public float jumpBufferTime = 0.1f;
 
-    [Header("ÂøÁö Ãæ°Ý")]
+    [Header("ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½")]
     public float landDipMax = 0.08f;
     public float landDipRecovery = 10f;
 
@@ -91,7 +91,7 @@ public class FirstPersonMover : MonoBehaviour
     private bool isRunning;
 
     private float bobTimer;
-    private float bobY, bobX, bobRoll;      // ÇöÀç Àû¿ë ÁßÀÎ Èçµé¸² °ª
+    private float bobY, bobX, bobRoll;      // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½é¸² ï¿½ï¿½
     private float currentBaseCamY;
 
     private bool wasGrounded;
@@ -103,7 +103,7 @@ public class FirstPersonMover : MonoBehaviour
         stepSource = gameObject.AddComponent<AudioSource>();
         stepSource.playOnAwake = false;
         stepSource.loop = false;
-        stepSource.spatialBlend = 0f;   // 2D (ÇÃ·¹ÀÌ¾î º»ÀÎ ¼Ò¸®)
+        stepSource.spatialBlend = 0f;   // 2D (ï¿½Ã·ï¿½ï¿½Ì¾ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ò¸ï¿½)
         stepSource.outputAudioMixerGroup = sfxGroup;
 
         cc = GetComponent<CharacterController>();
@@ -114,7 +114,7 @@ public class FirstPersonMover : MonoBehaviour
         if (cameraComponent == null && cam != null)
             cameraComponent = cam.GetComponent<Camera>();
         if (cameraComponent != null)
-            walkFov = cameraComponent.fieldOfView; // ÇöÀç FOV¸¦ °È±â ±âÁØÀ¸·Î »ç¿ë
+            walkFov = cameraComponent.fieldOfView; // ï¿½ï¿½ï¿½ï¿½ FOVï¿½ï¿½ ï¿½È±ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½
     }
 
     private void Start()
@@ -124,7 +124,12 @@ public class FirstPersonMover : MonoBehaviour
 
     private void Update()
     {
-        if (!canMove || InputLock.IsLocked) return;
+        if (!canMove || InputLock.IsLocked)
+        {
+            // ë©”ë‰´/ì±„íŒ… ì¤‘ì—ëŠ” ìž…ë ¥ë§Œ ë§‰ê³ , ì¤‘ë ¥ê³¼ ê°ì†ì€ ê³„ì† ì ìš©(ê³µì¤‘ì—ì„œ ë©ˆì¶° ìžˆì§€ ì•Šê²Œ)
+            HoldStill();
+            return;
+        }
 
         ReadKeys();
         HandleLook();
@@ -132,6 +137,16 @@ public class FirstPersonMover : MonoBehaviour
         HandleMove();
         HandleBob();
         HandleFov();
+    }
+
+    void HoldStill()
+    {
+        var savedMove = moveInput;
+        moveInput = Vector2.zero;
+        runHeld = false;
+        jumpBufferTimer = 0f;
+        HandleMove();
+        moveInput = savedMove;
     }
 
     void ReadKeys()
@@ -148,7 +163,7 @@ public class FirstPersonMover : MonoBehaviour
     {
         transform.Rotate(0f, lookInput.x * lookSpeed, 0f);
         pitch = Mathf.Clamp(pitch - lookInput.y * lookSpeed, -60f, 60f);
-        // È¸ÀüÀº HandleBob¿¡¼­ roll°ú ÇÔ²² Àû¿ë
+        // È¸ï¿½ï¿½ï¿½ï¿½ HandleBobï¿½ï¿½ï¿½ï¿½ rollï¿½ï¿½ ï¿½Ô²ï¿½ ï¿½ï¿½ï¿½ï¿½
     }
 
     void HandleCrouch()
@@ -178,7 +193,7 @@ public class FirstPersonMover : MonoBehaviour
     {
         bool grounded = cc.isGrounded;
 
-        // ÄÚ¿äÅ× Å¸ÀÓ / Á¡ÇÁ ¹öÆÛ
+        // ï¿½Ú¿ï¿½ï¿½ï¿½ Å¸ï¿½ï¿½ / ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
         if (grounded) coyoteTimer = coyoteTime;
         else coyoteTimer -= Time.deltaTime;
         jumpBufferTimer -= Time.deltaTime;
@@ -195,7 +210,7 @@ public class FirstPersonMover : MonoBehaviour
 
         verticalVelocity += gravity * Time.deltaTime;
 
-        // ´Þ¸®±â: ¾ÕÀ¸·Î ÀÌµ¿ ÁßÀÏ ¶§¸¸, ¾ÉÀº »óÅÂ¿¡¼­´Â ºÒ°¡
+        // ï¿½Þ¸ï¿½ï¿½ï¿½: ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ìµï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½, ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Â¿ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ò°ï¿½
         isRunning = runHeld && !crouchHeld && moveInput.y > 0.1f;
 
         float speed = crouchHeld ? crouchSpeed : (isRunning ? runSpeed : walkSpeed);
@@ -211,7 +226,7 @@ public class FirstPersonMover : MonoBehaviour
 
         cc.Move((horizontalVelocity + Vector3.up * verticalVelocity) * Time.deltaTime);
 
-        // ÂøÁö Ãæ°Ý °è»ê
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½
         if (!wasGrounded && cc.isGrounded && lastFallSpeed < -4f)
             landDip = Mathf.Clamp(-lastFallSpeed * 0.01f, 0f, landDipMax);
         lastFallSpeed = verticalVelocity;
@@ -222,7 +237,7 @@ public class FirstPersonMover : MonoBehaviour
     {
         if (footstepSounds == null || footstepSounds.Length == 0) return;
 
-        // °°Àº ¼Ò¸®°¡ ¿¬¼ÓÀ¸·Î ³ª¿ÀÁö ¾Ê°Ô ¼±ÅÃ
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½Ò¸ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ê°ï¿½ ï¿½ï¿½ï¿½ï¿½
         int idx = Random.Range(0, footstepSounds.Length);
         if (footstepSounds.Length > 1 && idx == lastClipIndex)
             idx = (idx + 1) % footstepSounds.Length;
@@ -241,29 +256,29 @@ public class FirstPersonMover : MonoBehaviour
 
         if (moving)
         {
-            float t = Mathf.InverseLerp(walkSpeed, runSpeed, planarSpeed); // 0=°È±â, 1=´Þ¸®±â
+            float t = Mathf.InverseLerp(walkSpeed, runSpeed, planarSpeed); // 0=ï¿½È±ï¿½, 1=ï¿½Þ¸ï¿½ï¿½ï¿½
             float freq = Mathf.Lerp(walkBobFrequency, runBobFrequency, t);
             float ampY = Mathf.Lerp(walkBobY, runBobY, t);
             float ampX = Mathf.Lerp(walkBobX, runBobX, t);
             float ampRoll = Mathf.Lerp(walkBobRoll, runBobRoll, t);
 
-            // ½ÇÁ¦ ÀÌµ¿ °Å¸®¿¡ ºñ·ÊÇØ °ÉÀ½ ÁøÇà ¡æ ºü¸£¸é °ÉÀ½µµ »¡¶óÁü
+            // ï¿½ï¿½ï¿½ï¿½ ï¿½Ìµï¿½ ï¿½Å¸ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             bobTimer += planarSpeed * freq * Time.deltaTime;
-            // ¹ßÀÌ ´ê´Â ¼ø°£(bobTimer°¡ ¥ð¸¦ ³ÑÀ» ¶§¸¶´Ù) ¹ß¼Ò¸®
+            // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½(bobTimerï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½) ï¿½ß¼Ò¸ï¿½
             int stepIndex = Mathf.FloorToInt(bobTimer / Mathf.PI);
             if (stepIndex != lastStepIndex)
             {
                 lastStepIndex = stepIndex;
                 PlayFootstep();
             }
-            // ÇÑ °ÉÀ½(¿Þ/¿À)¸¶´Ù ÇÑ ¹ø¾¿ Ãâ··ÀÓ. abs·Î ¹ßÀÌ ´êÀ» ¶§ °¡Àå ³·°Ô
+            // ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½(ï¿½ï¿½/ï¿½ï¿½)ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½â··ï¿½ï¿½. absï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
             float step = Mathf.Sin(bobTimer * 2f);
             targetY = -Mathf.Abs(Mathf.Sin(bobTimer)) * ampY * 2f + ampY;
             targetX = Mathf.Cos(bobTimer) * ampX;
             targetRoll = Mathf.Cos(bobTimer) * ampRoll;
         }
 
-        // ÄÑÁú ¶§ ºÎµå·´°Ô Ä¿Áö°í, ¸ØÃâ ¶§ ºÎµå·´°Ô 0À¸·Î º¹±Í
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½Îµå·´ï¿½ï¿½ Ä¿ï¿½ï¿½ï¿½ï¿½, ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½Îµå·´ï¿½ï¿½ 0ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
         float blend = moving ? bobBlendSpeed : bobReturnSpeed;
         bobY = Mathf.Lerp(bobY, targetY, Time.deltaTime * blend);
         bobX = Mathf.Lerp(bobX, targetX, Time.deltaTime * blend);
@@ -281,7 +296,7 @@ public class FirstPersonMover : MonoBehaviour
             cameraComponent.fieldOfView, target, Time.deltaTime * fovSpeed);
     }
 
-    // --- Input System ¸Þ½ÃÁö (ÀÌµ¿/½ÃÁ¡¸¸ »ç¿ë) ---
+    // --- Input System ï¿½Þ½ï¿½ï¿½ï¿½ (ï¿½Ìµï¿½/ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½) ---
     public void OnMove(InputValue value) { moveInput = value.Get<Vector2>(); }
     public void OnLook(InputValue value) { lookInput = value.Get<Vector2>(); }
 

@@ -38,7 +38,7 @@ public class BookOpenSceneController : MonoBehaviour
         if (other.CompareTag("Player") || other.name.Contains("Player"))
         {
             isInsideZone = true;
-            Debug.Log("존(Zone) 진입: E키 또는 마우스 클릭으로 상호작용 가능");
+            Debug.Log("존(Zone) 진입: E키로 상호작용 가능");
         }
     }
 
@@ -65,11 +65,8 @@ public class BookOpenSceneController : MonoBehaviour
         // 1. 키보드 'E' 키 입력 확인
         bool ePressed = !InputLock.IsLocked && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
 
-        // 2. 마우스 좌클릭 입력 확인
-        bool mouseClicked = !InputLock.IsLocked && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
-
         // 💡 존 안에 있는 상태에서 E키나 마우스 클릭 중 하나라도 누르면 바로 작동!
-        if (ePressed || mouseClicked)
+        if (ePressed)
         {
             Debug.Log("존 안에서 상호작용 입력 감지: 문 열림 연출 시작");
             StartDoorEffect();

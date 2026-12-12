@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "com.github.kou-yeung.webglinput": "file:C:/Users/3103/Downloads/WebGLInput-master/WebGLInput-master/Assets/WebGLSupport",
+    "com.github.kou-yeung.webglinput": "file:C:/Users/Naeja/OneDrive/바탕 화면/GameDev/Popupbook/WebGLInput-master/Assets/WebGLSupport",
     "com.unity.2d.sprite": "1.0.0",
     "com.unity.ai.navigation": "2.0.15",
     "com.unity.cinemachine": "3.1.7",

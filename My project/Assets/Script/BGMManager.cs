@@ -24,11 +24,6 @@ public class BGMManager : MonoBehaviour
     public bool autoNext = true;          // 곡이 끝나면 다음 곡 자동 재생
     public bool keepAcrossScenes = true;  // 씬이 바뀌어도 유지
 
-    [Header("키 설정 (필요 없으면 None)")]
-    public Key nextKey = Key.N;
-    public Key prevKey = Key.B;
-    public Key muteKey = Key.M;
-
     public int CurrentIndex { get; private set; } = -1;
     public string CurrentTitle =>
         (CurrentIndex >= 0 && CurrentIndex < tracks.Length) ? tracks[CurrentIndex].title : "";
@@ -63,15 +58,6 @@ public class BGMManager : MonoBehaviour
 
     private void Update()
     {
-        var kb = Keyboard.current;
-        if (kb != null && !InputLock.IsLocked)
-        {
-            if (nextKey != Key.None && kb[nextKey].wasPressedThisFrame) Next();
-            if (prevKey != Key.None && kb[prevKey].wasPressedThisFrame) Previous();
-            if (muteKey != Key.None && kb[muteKey].wasPressedThisFrame) ToggleMute();
-        }
-
-
         // 재생이 실제로 시작됐는지 감지
         if (source.isPlaying) hasStartedPlaying = true;
 
