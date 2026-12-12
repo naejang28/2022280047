@@ -3449,7 +3449,7 @@ MonoBehaviour:
   soundObject: {fileID: 466283037}
   soundDelay: 1
   playOnlyOnce: 1
-  soundOnClick: 1
+  soundOnClick: 0
 --- !u!65 &240303230
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3561,7 +3561,7 @@ MonoBehaviour:
   soundObject: {fileID: 1780825462}
   soundDelay: 0
   playOnlyOnce: 1
-  soundOnClick: 1
+  soundOnClick: 0
 --- !u!114 &240303236
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3580,7 +3580,7 @@ MonoBehaviour:
   soundObject: {fileID: 538762680}
   soundDelay: 0.5
   playOnlyOnce: 1
-  soundOnClick: 1
+  soundOnClick: 0
 --- !u!1001 &240626268
 PrefabInstance:
   m_ObjectHideFlags: 0
