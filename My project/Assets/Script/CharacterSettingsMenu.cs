@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// 캐릭터 설정 패널을 C 키로 연다. (메뉴 버튼 없음)
+/// 캐릭터 설정 패널을 C 키 또는 메뉴의 '캐릭터 설정' 버튼으로 연다.
 ///
 /// - 씬/프리팹 파일은 수정하지 않는다. ThirdPersonCamera처럼 씬 로드 시 GameMenu에 자동 부착되고,
 ///   기존 ResumeButton을 복제해 같은 디자인의 버튼/패널을 런타임에 만든다.
@@ -44,7 +44,7 @@ public class CharacterSettingsMenu : MonoBehaviour
 
     // ───────────────────────── 생성 ─────────────────────────
 
-    private void Start()
+private void Start()
     {
         _gm = GetComponent<GameMenu>();
         if (_gm == null || _gm.menu == null) return;
@@ -59,7 +59,78 @@ public class CharacterSettingsMenu : MonoBehaviour
             return;
         }
 
+        // 제작 UI가 ResumeButton을 템플릿으로 복제하므로 꾸미기보다 먼저 만든다.
         BuildPanel(menu, resume, info);
+        DecorateMenu(menu, resume, title, info);
+    }
+
+private void DecorateMenu(Transform menu, RectTransform resume, RectTransform title, RectTransform info)
+    {
+        // 카드 760x720, 좌우 여백 80 (내용 폭 -300 ~ 300)
+        var card = new GameObject("MenuCard", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        card.layer = menu.gameObject.layer;
+        var crt = (RectTransform)card.transform;
+        crt.SetParent(menu, false);
+        crt.SetAsFirstSibling();
+        crt.sizeDelta = new Vector2(760f, 720f);
+        UiStyle.Rounded(card.GetComponent<Image>(), UiStyle.Card, 28f);
+
+        var heading = menu.Find("Text (TMP)") as RectTransform;
+        if (heading != null)
+        {
+            heading.anchoredPosition = new Vector2(0f, 282f);
+            heading.sizeDelta = new Vector2(400f, 60f);
+            var ht = heading.GetComponent<TMP_Text>();
+            ht.fontSize = 44f;
+            ht.alignment = TextAlignmentOptions.Center;
+        }
+
+        var open = Instantiate(resume.gameObject, menu).GetComponent<Button>();
+        open.name = "CharacterSettingsButton";
+        open.onClick = new Button.ButtonClickedEvent();   // 복제된 '계속하기' 연결 제거
+        open.onClick.AddListener(OpenPanel);
+        SetLabel(open.gameObject, "캐릭터 설정");
+        open.transform.SetSiblingIndex(resume.GetSiblingIndex() + 1);
+
+        UiStyle.Button(resume.GetComponent<Button>(), new Vector2(0f, -66f), true);
+        UiStyle.Button(open, new Vector2(0f, -138f), false);
+        UiStyle.Button(title.GetComponent<Button>(), new Vector2(0f, -210f), false);
+
+        DecorateRow(menu, info, "BGMsound_text", _gm.bgmSlider, 176f);
+        DecorateRow(menu, info, "SFXsound_text", _gm.sfxSlider, 104f);
+        DecorateRow(menu, info, "mouse_text", _gm.lookSlider, 32f);
+
+        info.anchoredPosition = new Vector2(0f, -292f);
+        info.sizeDelta = new Vector2(600f, 40f);
+        var hint = info.GetComponent<TMP_Text>();
+        hint.fontSize = 20f;
+        hint.color = new Color32(140, 150, 168, 255);
+        hint.alignment = TextAlignmentOptions.Center;
+        _panel.transform.SetAsLastSibling();
+    }
+
+private static void DecorateRow(Transform menu, RectTransform info, string labelName, Slider slider, float y)
+    {
+        if (slider == null) return;
+        UiStyle.Slider(slider, y);
+
+        var label = menu.Find(labelName) as RectTransform;
+        if (label != null)
+        {
+            label.anchoredPosition = new Vector2(-220f, y);
+            label.sizeDelta = new Vector2(160f, 40f);
+            var text = label.GetComponent<TMP_Text>();
+            text.fontSize = 26f;
+            text.alignment = TextAlignmentOptions.MidlineLeft;
+        }
+
+        CreateText(info, (RectTransform)menu, labelName + "_value", "", new Vector2(250f, y), 24f);
+        var value = menu.Find(labelName + "_value").GetComponent<TMP_Text>();
+        value.rectTransform.sizeDelta = new Vector2(100f, 40f);
+        value.alignment = TextAlignmentOptions.MidlineRight;
+        value.color = UiStyle.Accent;
+        value.text = Mathf.RoundToInt(slider.normalizedValue * 100f) + "%";
+        slider.onValueChanged.AddListener(_ => value.text = Mathf.RoundToInt(slider.normalizedValue * 100f) + "%");
     }
 
     private void BuildPanel(Transform menu, RectTransform resume, RectTransform info)

@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -70,29 +70,71 @@ public class ChatInputController : MonoBehaviour
     private GameObject _hints;
 
     // 채팅 바 오른쪽에 조작 키 안내 표시 (바와 같은 폰트/색 사용)
-    private void BuildKeyHints()
+private void BuildKeyHints()
     {
         if (collapsedBar == null) return;
         var src = collapsedBar.GetComponentInChildren<TMP_Text>(true);
         if (src == null) return;
-        _hints = Instantiate(src.gameObject, collapsedBar.transform.parent.parent);
-        _hints.name = "KeyHints";
+
+        _hints = new GameObject("KeyHints", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image),
+            typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+        _hints.layer = collapsedBar.gameObject.layer;
         var rt = (RectTransform)_hints.transform;
-        rt.anchorMin = rt.anchorMax = new Vector2(1f, 0f);
-        rt.pivot = new Vector2(1f, 0f);
-        rt.anchoredPosition = new Vector2(-28f, 28f);
-        rt.sizeDelta = new Vector2(1300f, 90f);
-        var tmp = _hints.GetComponent<TMP_Text>();
-        string sep = "  <color=#6F7A8C>|</color>  ";
-        string K(string name, string key) => name + " <b><color=#FFD94C>" + key + "</color></b>";
-        tmp.text = string.Join(sep, K("이동", "WASD"), K("달리기", "Shift"), K("앉기", "Ctrl"), K("점프", "Space"), K("1인칭/3인칭", "V"))
-            + "\n" + string.Join(sep, K("어깨 시점 변경", "Z"), K("시점 거리", "휠 업/다운"), K("캐릭터 설정", "C"), K("마우스 커서", "Alt"), K("메뉴", "Esc/Tab"));
-        tmp.richText = true;
-        tmp.enableAutoSizing = false;
-        tmp.fontSize = 18f;
-        tmp.textWrappingMode = TextWrappingModes.NoWrap;
-        tmp.alignment = TextAlignmentOptions.BottomRight;
-        tmp.raycastTarget = false;
+        rt.SetParent(collapsedBar.transform.parent.parent, false);
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 0f);
+        rt.anchoredPosition = new Vector2(-16f, 16f);
+        var bg = _hints.GetComponent<Image>();
+        UiStyle.Rounded(bg, new Color(0.08f, 0.09f, 0.12f, 0.72f), 12f);
+        bg.raycastTarget = false;
+
+        // 카테고리(행) 사이에 구분선을 두는 세로 배치. 패널 크기는 내용에 맞춰 자동 결정.
+        var vlg = _hints.GetComponent<VerticalLayoutGroup>();
+        vlg.padding = new RectOffset(16, 16, 11, 11);
+        vlg.spacing = 7f;
+        vlg.childAlignment = TextAnchor.UpperLeft;
+        vlg.childControlWidth = vlg.childControlHeight = true;
+        vlg.childForceExpandWidth = true;
+        vlg.childForceExpandHeight = false;
+        var fit = _hints.GetComponent<ContentSizeFitter>();
+        fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        string K(string key, string name) => "<color=#FFD94C>" + key + "</color> <color=#D5DAE3>" + name + "</color>";
+        string Row(string title, params string[] keys) => "<b><color=#AAB3C2>" + title + "</color></b><pos=52>" + string.Join("    ", keys);
+
+        string[] rows =
+        {
+            Row("이동", K("WASD", "이동"), K("Shift", "달리기"), K("Ctrl", "앉기"), K("Space", "점프")),
+            Row("시점", K("V", "1/3인칭"), K("Z", "어깨"), K("휠", "거리")),
+            Row("메뉴", K("C", "캐릭터 설정"), K("Esc/Tab", "메뉴"), K("Alt", "커서")),
+        };
+
+        for (int i = 0; i < rows.Length; i++)
+        {
+            if (i > 0)
+            {
+                var line = new GameObject("Divider", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(LayoutElement));
+                line.layer = _hints.layer;
+                line.transform.SetParent(rt, false);
+                var li = line.GetComponent<Image>();
+                li.color = new Color(1f, 1f, 1f, 0.12f);
+                li.raycastTarget = false;
+                var le = line.GetComponent<LayoutElement>();
+                le.minHeight = le.preferredHeight = 2f;   // 1px은 해상도에 따라 한 줄만 사라지는 경우가 있어 2px + 옅은 색
+            }
+
+            var tmp = Instantiate(src.gameObject, rt).GetComponent<TMP_Text>();
+            tmp.name = "Row" + i;
+            tmp.text = rows[i];
+            tmp.color = Color.white;
+            tmp.richText = true;
+            tmp.enableAutoSizing = false;
+            tmp.fontSize = 16f;
+            tmp.textWrappingMode = TextWrappingModes.NoWrap;
+            tmp.alignment = TextAlignmentOptions.MidlineLeft;
+            tmp.raycastTarget = false;
+        }
+
+        LayoutRebuilder.ForceRebuildLayoutImmediate(rt);
     }
 
     private void OnEnable()
