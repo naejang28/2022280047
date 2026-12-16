@@ -1,15 +1,13 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// 블록 캐릭터 데이터 (정면 그리드 20x20, 깊이는 항상 블록 1개). 블록마다 앞면 색, 뒷면 색(팔레트 인덱스 0~15).
-/// 옆면/윗면/아랫면은 저장하지 않고 앞면·뒷면 색에서 자동으로 채운다(앞쪽 절반은 앞면 색, 뒤쪽 절반은 뒷면 색).
-///
-/// 좌표: 그리드 (x, y)는 '정면에서 본' 왼쪽 아래가 (0,0). 로컬 공간에서 캐릭터는 +Z 방향을 본다.
-///   로컬 위치 = ( 9.5 - x, y + 0.5 - 10, 0 )   → 정면에서 본 화면 오른쪽 = x 증가.
-/// 직렬화(v3): [버전][개수] + 블록당 [x][y][앞색][뒷색] = 4바이트 (최대 200개 = 802바이트).
-/// </summary>
+// 블록 캐릭터 데이터 (정면 그리드 20x20, 깊이는 항상 블록 1개). 블록마다 앞면 색, 뒷면 색(팔레트 인덱스 0~15).
+// 옆면/윗면/아랫면은 저장하지 않고 앞면·뒷면 색에서 자동으로 채운다(앞쪽 절반은 앞면 색, 뒤쪽 절반은 뒷면 색).
+//
+// 좌표: 그리드 (x, y)는 '정면에서 본' 왼쪽 아래가 (0,0). 로컬 공간에서 캐릭터는 +Z 방향을 본다.
+//   로컬 위치 = ( 9.5 - x, y + 0.5 - 10, 0 )   -> 정면에서 본 화면 오른쪽 = x 증가.
+// 직렬화(v3): [버전][개수] + 블록당 [x][y][앞색][뒷색] = 4바이트 (최대 200개 = 802바이트).
 public sealed class BlockCharacterData
 {
     public const int Width = 18;
@@ -19,7 +17,7 @@ public sealed class BlockCharacterData
     public const float CenterY = Height * 0.5f;
     public const byte Version = 4;                  // v4: 개수 2바이트. v3(개수 1바이트)는 읽기만 호환
 
-    /// <summary>메시용 면 방향. 로컬 법선: +Z, -Z, +X, -X, +Y, -Y</summary>
+    // 메시용 면 방향. 로컬 법선: +Z, -Z, +X, -X, +Y, -Y
     public enum Face { Front = 0, Back = 1, Right = 2, Left = 3, Top = 4, Bottom = 5 }
 
     public static readonly Vector3[] Normals =
@@ -43,7 +41,7 @@ public sealed class BlockCharacterData
 
     public int Count { get; private set; }
 
-    // ───────────────────────── 편집 ─────────────────────────
+    // 편집
 
     private static int Idx(int x, int y) => y * Width + x;
     public static bool InRange(int x, int y) => x >= 0 && x < Width && y >= 0 && y < Height;
@@ -52,7 +50,7 @@ public sealed class BlockCharacterData
 
     public byte GetColor(int x, int y, bool back = false) => back ? _backColors[Idx(x, y)] : _colors[Idx(x, y)];
 
-    /// <summary>블록을 놓는다. 범위 밖/중복/최대 개수 초과/잘못된 색이면 false.</summary>
+    // 블록을 놓는다. 범위 밖/중복/최대 개수 초과/잘못된 색이면 false.
     public bool Add(int x, int y, int color)
     {
         if (!InRange(x, y) || _filled[Idx(x, y)] || Count >= MaxBlocks || color < 0 || color >= PaletteSize) return false;
@@ -71,7 +69,7 @@ public sealed class BlockCharacterData
         return true;
     }
 
-    /// <summary>블록의 한 면(앞면 또는 뒷면)만 칠한다. 이미 같은 색이면 false(다시 만들 필요 없음).</summary>
+    // 블록의 한 면(앞면 또는 뒷면)만 칠한다. 이미 같은 색이면 false(다시 만들 필요 없음).
     public bool Paint(int x, int y, int color, bool back)
     {
         if (!IsFilled(x, y) || color < 0 || color >= PaletteSize) return false;
@@ -87,18 +85,18 @@ public sealed class BlockCharacterData
         Count = 0;
     }
 
-    // ───────────────────────── 좌표 변환 ─────────────────────────
+    // 좌표 변환
 
     public static Vector3 CellCenter(int x, int y) => new Vector3(Width * 0.5f - 0.5f - x, y + 0.5f - CenterY, 0f);
 
-    /// <summary>로컬 점 → 그리드 칸. 범위 밖이어도 값은 돌려주므로 InRange로 확인한다.</summary>
+    // 로컬 점 -> 그리드 칸. 범위 밖이어도 값은 돌려주므로 InRange로 확인한다.
     public static void CellFromLocal(Vector3 p, out int x, out int y)
     {
         x = Mathf.RoundToInt(Width * 0.5f - 0.5f - p.x);
         y = Mathf.FloorToInt(p.y + CenterY);
     }
 
-    // ───────────────────────── 직렬화 ─────────────────────────
+    // 직렬화
 
     public byte[] ToBytes()
     {
@@ -119,7 +117,7 @@ public sealed class BlockCharacterData
         return buf;
     }
 
-    /// <summary>잘못된 데이터(버전/길이/범위/색/중복)는 null. 네트워크로 받은 데이터도 이 검증을 거친다.</summary>
+    // 잘못된 데이터(버전/길이/범위/색/중복)는 null. 네트워크로 받은 데이터도 이 검증을 거친다.
     public static BlockCharacterData FromBytes(byte[] b)
     {
         if (b == null || b.Length < 2) return null;
@@ -169,7 +167,7 @@ public sealed class BlockCharacterData
         PlayerPrefs.Save();
     }
 
-    // ───────────────────────── 메시 ─────────────────────────
+    // 메시
     // 색은 셰이더 없이 팔레트 텍스처(17x4)의 UV로 고른다: 열 = 팔레트 인덱스(16열째 = 격자선), 행 = 면 방향별 밝기.
 
     public const int TexW = PaletteSize + 1;
@@ -203,18 +201,16 @@ public sealed class BlockCharacterData
     private static readonly List<Vector2> sUvs = new List<Vector2>();
     private static readonly List<int> sTris = new List<int>();
 
-    /// <summary>
-    /// 전체를 메시 1개로 만든다. inset &lt; 1이면 블록 사이에 틈(편집용), 1이면 꽉 채우고 가려진 면은 생략한다.
-    /// </summary>
+    // 전체를 메시 1개로 만든다. inset < 1이면 블록 사이에 틈(편집용), 1이면 꽉 채우고 가려진 면은 생략한다.
     public Mesh BuildMesh(float inset, Mesh mesh) => BuildInternal(inset, mesh, null, Vector3.zero);
 
-    /// <summary>부위 메시: mask가 true인 칸만, pivot(로컬 좌표)을 원점으로 꽉 채워 만든다(다리 분리용).</summary>
+    // 부위 메시: mask가 true인 칸만, pivot(로컬 좌표)을 원점으로 꽉 채워 만든다(다리 분리용).
     public Mesh BuildPartMesh(bool[] mask, Vector3 pivot, Mesh mesh) => BuildInternal(1f, mesh, mask, pivot);
 
-    /// <summary>채워진 칸 복사본(번호 = y * Width + x).</summary>
+    // 채워진 칸 복사본(번호 = y * Width + x).
     public bool[] FilledMask() { var m = new bool[Width * Height]; Array.Copy(_filled, m, m.Length); return m; }
 
-    /// <summary>격자 좌표(칸 중심 단위, 소수 가능) -> 로컬 좌표. 칸 (x,y)의 중심은 CellCenter(x,y)와 같다.</summary>
+    // 격자 좌표(칸 중심 단위, 소수 가능) -> 로컬 좌표. 칸 (x,y)의 중심은 CellCenter(x,y)와 같다.
     public static Vector3 GridToLocal(Vector2 g) => new Vector3(Width * 0.5f - 0.5f - g.x, g.y + 0.5f - CenterY, 0f);
 
     private Mesh BuildInternal(float inset, Mesh mesh, bool[] mask, Vector3 pivot)
@@ -307,7 +303,7 @@ public sealed class BlockCharacterData
         return p;
     }
 
-    /// <summary>z=0 평면의 격자선(편집 보조). 블록 사이 틈과 빈 칸에서 보인다.</summary>
+    // z=0 평면의 격자선(편집 보조). 블록 사이 틈과 빈 칸에서 보인다.
     public static Mesh BuildGridMesh()
     {
         var verts = new List<Vector3>();

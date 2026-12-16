@@ -1,29 +1,27 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>
-/// 캐릭터 설정 패널을 C 키 또는 메뉴의 '캐릭터 설정' 버튼으로 연다.
-///
-/// - 씬/프리팹 파일은 수정하지 않는다. ThirdPersonCamera처럼 씬 로드 시 GameMenu에 자동 부착되고,
-///   기존 ResumeButton을 복제해 같은 디자인의 버튼/패널을 런타임에 만든다.
-/// - 패널은 Menu의 자식이므로 메뉴가 닫히면(Esc/Tab/계속하기) 함께 닫힌다.
-///   게임 정지(timeScale 0)·이동 잠금·커서 처리는 기존 GameMenu가 그대로 담당한다.
-/// - 이 패널 안에 블록 캐릭터 제작 UI가 표시된다.
-/// </summary>
+// 캐릭터 설정 패널을 C 키 또는 메뉴의 '캐릭터 설정' 버튼으로 연다.
+//
+// - 씬/프리팹 파일은 수정하지 않는다. ThirdPersonCamera처럼 씬 로드 시 GameMenu에 자동 부착되고,
+//   기존 ResumeButton을 복제해 같은 디자인의 버튼/패널을 런타임에 만든다.
+// - 패널은 Menu의 자식이므로 메뉴가 닫히면(Esc/Tab/계속하기) 함께 닫힌다.
+//   게임 정지(timeScale 0)·이동 잠금·커서 처리는 기존 GameMenu가 그대로 담당한다.
+// - 이 패널 안에 블록 캐릭터 제작 UI가 표시된다.
 [DefaultExecutionOrder(50)]
 [RequireComponent(typeof(GameMenu))]
 public class CharacterSettingsMenu : MonoBehaviour
 {
-    /// <summary>캐릭터 설정 패널이 열려 있는가. 다른 스크립트가 참조한다.</summary>
+    // 캐릭터 설정 패널이 열려 있는가. 다른 스크립트가 참조한다.
     public static bool IsPanelOpen { get; private set; }
 
     private GameMenu _gm;
     private GameObject _panel;
 
-    // ───────────────────────── 자동 부착 ─────────────────────────
+    // 자동 부착
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -42,7 +40,7 @@ public class CharacterSettingsMenu : MonoBehaviour
                 gm.gameObject.AddComponent<CharacterSettingsMenu>();
     }
 
-    // ───────────────────────── 생성 ─────────────────────────
+    // 생성
 
 private void Start()
     {
@@ -177,7 +175,7 @@ private static void DecorateRow(Transform menu, RectTransform info, string label
         if (legacy != null) legacy.text = text;
     }
 
-    // ───────────────────────── 열기 / 닫기 ─────────────────────────
+    // 열기 / 닫기
 
     private void OpenPanel()
     {

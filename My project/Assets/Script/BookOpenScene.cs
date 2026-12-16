@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
@@ -32,23 +32,21 @@ public class BookOpenSceneController : MonoBehaviour
         playingEffect = false;
     }
 
-    // 💡 플레이어가 존(Trigger Collider) 영역 안으로 들어왔을 때
+    // 플레이어가 존(Trigger Collider) 영역 안으로 들어왔을 때
     void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("Player") || other.name.Contains("Player"))
         {
             isInsideZone = true;
-            Debug.Log("존(Zone) 진입: E키로 상호작용 가능");
         }
     }
 
-    // 💡 플레이어가 존(Trigger Collider) 영역을 벗어났을 때
+    // 플레이어가 존(Trigger Collider) 영역을 벗어났을 때
     void OnTriggerExit(Collider other)
     {
         if (other.CompareTag("Player") || other.name.Contains("Player"))
         {
             isInsideZone = false;
-            Debug.Log("존(Zone) 이탈: 상호작용 불가");
         }
     }
 
@@ -62,13 +60,12 @@ public class BookOpenSceneController : MonoBehaviour
         if (!isInsideZone)
             return;
 
-        // 1. 키보드 'E' 키 입력 확인
+        // 키보드 'E' 키 입력 확인
         bool ePressed = !InputLock.IsLocked && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
 
-        // 💡 존 안에 있는 상태에서 E키나 마우스 클릭 중 하나라도 누르면 바로 작동!
+        // 존 안에 있는 상태에서 E키나 마우스 클릭 중 하나라도 누르면 바로 작동!
         if (ePressed)
         {
-            Debug.Log("존 안에서 상호작용 입력 감지: 문 열림 연출 시작");
             StartDoorEffect();
         }
     }
@@ -76,27 +73,27 @@ public class BookOpenSceneController : MonoBehaviour
     // 연출 시작 공통 로직 (조작 제한 및 애니메이션/파티클 재생)
     void StartDoorEffect()
     {
-        // 1. 플레이어 및 카메라 이동/시점 조작 제한 (못 움직이게 고정)
+        // 플레이어 및 카메라 이동/시점 조작 제한 (못 움직이게 고정)
         SetControllersEnabled(false);
 
-        // 2. 마우스 커서 설정
+        // 마우스 커서 설정
         Cursor.visible = false;
         Cursor.lockState = CursorLockMode.Locked;
 
-        // 3. 파티클 재생
+        // 파티클 재생
         if (doorParticle != null)
         {
             doorParticle.Play();
         }
 
-        // 4. 문 애니메이션 트리거 실행
+        // 문 애니메이션 트리거 실행
         if (doorAnimator != null)
         {
             doorAnimator.ResetTrigger("OpenBook");
             doorAnimator.SetTrigger("OpenBook");
         }
 
-        // 5. 쉐이더 이펙트 타이머 가동 시작
+        // 쉐이더 이펙트 타이머 가동 시작
         if (fullscreenMaterial != null)
         {
             timer = 0f;

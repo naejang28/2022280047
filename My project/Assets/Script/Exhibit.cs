@@ -10,14 +10,14 @@ public class Exhibit : MonoBehaviour
 
     void Start()
     {
-        // 1. 씬에서 플레이어 태그로 플레이어 위치 미리 찾아두기
+        // 씬에서 플레이어 태그로 플레이어 위치 미리 찾아두기
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         if (player != null)
         {
             playerTransform = player.transform;
         }
 
-        // 2. 오브젝트나 자식에 붙은 아웃라인 컴포넌트 가져오기
+        // 오브젝트나 자식에 붙은 아웃라인 컴포넌트 가져오기
         outlineComponent = GetComponentInChildren<Outline>(true);
         if (outlineComponent != null)
         {
@@ -38,7 +38,7 @@ public class Exhibit : MonoBehaviour
             {
                 // 수평 방향으로 회전시킨 뒤, 뒤집혀 나오는 텍스트를 바로잡기 위해 180도 회전 추가
                 prompt.transform.rotation = Quaternion.LookRotation(direction);
-                prompt.transform.Rotate(0, 180, 0); // 👈 이 줄이 좌우 반전을 바르게 잡아줍니다!
+                prompt.transform.Rotate(0, 180, 0); // 좌우 반전 보정
             }
         }
     }

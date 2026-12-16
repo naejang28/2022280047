@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -301,7 +301,7 @@ public class WebGLBulkOptimizer : EditorWindow
     private void ExecuteOptimization(bool isDryRun)
     {
         string modePrefix = isDryRun ? "[Dry Run] " : "[Apply] ";
-        Debug.Log($"<color={(isDryRun ? "#3399FF" : "#00CC66")}><b>=== {modePrefix}WebGL Bulk Optimization Started ===</b></color>");
+        Debug.Log($"{modePrefix}WebGL Bulk Optimization started");
 
         if (!AssetDatabase.IsValidFolder(targetFolder))
         {
@@ -368,7 +368,7 @@ public class WebGLBulkOptimizer : EditorWindow
                          $"• Unused Assets Quarantined: {totalQuarantinedAssets}\n" +
                          $"• Total Affected Assets: {grandTotal}";
 
-        Debug.Log($"<color={(isDryRun ? "#3399FF" : "#00FF66")}><b>=== {modePrefix}Finished ===\n{summary}</b></color>");
+        Debug.Log($"{modePrefix}Finished\n{summary}");
         EditorUtility.DisplayDialog(isDryRun ? "Dry Run Completed" : "Optimization Completed", summary, "OK");
     }
 

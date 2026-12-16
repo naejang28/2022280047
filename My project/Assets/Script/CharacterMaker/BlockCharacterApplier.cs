@@ -1,20 +1,18 @@
-using UnityEngine;
+﻿using UnityEngine;
 
-/// <summary>
-/// 저장한 블록 캐릭터를 내 NetAvatar에 적용한다.
-///
-/// - NetAvatar.cs / NetAvatar.prefab / 씬은 수정하지 않는다. 씬 로드 후 자동 생성되어 NetAvatar.Local을 감시한다.
-/// - 기본 Body는 지우지 않고 숨기기만 한다. 되돌리기 = CustomBody 삭제 + Body 다시 표시 + 닉네임 위치 복구.
-/// - 재접속/씬 이동으로 새 아바타가 생기면 저장 설정(PlayerPrefs)에 따라 자동 재적용한다.
-/// - 다른 플레이어에게 보이게 하는 동기화는 NetAvatar와 BlockCharacterPacker가 담당한다.
-/// </summary>
+// 저장한 블록 캐릭터를 내 NetAvatar에 적용한다.
+//
+// - NetAvatar.cs / NetAvatar.prefab / 씬은 수정하지 않는다. 씬 로드 후 자동 생성되어 NetAvatar.Local을 감시한다.
+// - 기본 Body는 지우지 않고 숨기기만 한다. 되돌리기 = CustomBody 삭제 + Body 다시 표시 + 닉네임 위치 복구.
+// - 재접속/씬 이동으로 새 아바타가 생기면 저장 설정(PlayerPrefs)에 따라 자동 재적용한다.
+// - 다른 플레이어에게 보이게 하는 동기화는 NetAvatar와 BlockCharacterPacker가 담당한다.
 public sealed class BlockCharacterApplier : MonoBehaviour
 {
-    /// <summary>기본 몸체(Capsule) 높이(m). 그려진 캐릭터의 키(세로 칸 수)를 이 높이에 맞춘다. 가로는 MaxBodyWidth를 넘지 않게만 제한한다.</summary>
+    // 기본 몸체(Capsule) 높이(m). 그려진 캐릭터의 키(세로 칸 수)를 이 높이에 맞춘다. 가로는 MaxBodyWidth를 넘지 않게만 제한한다.
     public const float DefaultBodyHeight = 2f;
     public const float MaxBodyWidth = 2f;
 
-    /// <summary>그린 영역(칸 수 가로 x 세로)을 기본 몸체 크기에 맞추는 블록 1칸의 월드 크기(m). 세로 또는 가로 중 먼저 꽉 차는 쪽에 맞춘다.</summary>
+    // 그린 영역(칸 수 가로 x 세로)을 기본 몸체 크기에 맞추는 블록 1칸의 월드 크기(m). 세로 또는 가로 중 먼저 꽉 차는 쪽에 맞춘다.
     public static float FitBlockSize(int drawnWidth, int drawnHeight)
     {
         drawnWidth = Mathf.Max(1, drawnWidth); drawnHeight = Mathf.Max(1, drawnHeight);
@@ -39,7 +37,7 @@ public sealed class BlockCharacterApplier : MonoBehaviour
         _inst = go.AddComponent<BlockCharacterApplier>();
     }
 
-    /// <summary>저장/전환 후 다음 프레임에 내 아바타를 다시 적용하라고 알린다.</summary>
+    // 저장/전환 후 다음 프레임에 내 아바타를 다시 적용하라고 알린다.
     public static void Refresh()
     {
         if (_inst != null) _inst._dirty = true;
@@ -78,10 +76,8 @@ public sealed class BlockCharacterApplier : MonoBehaviour
         av.PublishCustomCharacter(data != null ? BlockCharacterPacker.Pack(data) : null);
     }
 
-    /// <summary>
-    /// 아바타 하나에 캐릭터를 적용한다(내 아바타와 상대 아바타 공용). data가 null이면 기본 캐릭터로 복구.
-    /// origCanvasY는 기본 상태의 닉네임 캔버스 localY. 구조를 못 찾으면 false.
-    /// </summary>
+    // 아바타 하나에 캐릭터를 적용한다(내 아바타와 상대 아바타 공용). data가 null이면 기본 캐릭터로 복구.
+    // origCanvasY는 기본 상태의 닉네임 캔버스 localY. 구조를 못 찾으면 false.
     public static bool ApplyTo(NetAvatar av, BlockCharacterData data, float origCanvasY)
     {
         Transform root = av.transform.Find("VisualRoot");
@@ -134,7 +130,7 @@ public sealed class BlockCharacterApplier : MonoBehaviour
         return true;
     }
 
-    /// <summary>그려진 영역(가장 낮은/높은 줄, 좌우 범위). 비어 있으면 false.</summary>
+    // 그려진 영역(가장 낮은/높은 줄, 좌우 범위). 비어 있으면 false.
     public static bool GetBounds(BlockCharacterData data, out int minX, out int maxX, out int minY, out int maxY)
     {
         minX = int.MaxValue; maxX = int.MinValue; minY = int.MaxValue; maxY = int.MinValue;
@@ -148,11 +144,11 @@ public sealed class BlockCharacterApplier : MonoBehaviour
         return maxX >= minX;
     }
 
-    /// <summary>발바닥(가장 낮은 블록)이 원점 높이에 오고 좌우는 그려진 영역 중앙에 오도록 하는 로컬 위치(블록 1칸 = 1 기준).</summary>
+    // 발바닥(가장 낮은 블록)이 원점 높이에 오고 좌우는 그려진 영역 중앙에 오도록 하는 로컬 위치(블록 1칸 = 1 기준).
     public static Vector3 FootOffset(int minX, int maxX, int minY) =>
         new Vector3(-(BlockCharacterData.Width * 0.5f - 0.5f - (minX + maxX) * 0.5f), BlockCharacterData.CenterY - minY, 0f);
 
-    /// <summary>parent 아래에 몸통(Torso)과 다리(Leg_n) 부위를 만든다. 게임 안 적용과 제작 화면의 다리 미리보기가 같은 코드를 쓴다. 메시는 호출한 쪽이 Destroy한다.</summary>
+    // parent 아래에 몸통(Torso)과 다리(Leg_n) 부위를 만든다. 게임 안 적용과 제작 화면의 다리 미리보기가 같은 코드를 쓴다. 메시는 호출한 쪽이 Destroy한다.
     public static void BuildParts(BlockCharacterData data, Transform parent, Material mat, out Transform[] legTs, out float[] phases, out Mesh[] meshes, out bool estimated)
     {
         var legs = BlockLegDetector.Detect(data, out estimated);

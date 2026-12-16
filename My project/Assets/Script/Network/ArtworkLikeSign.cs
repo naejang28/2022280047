@@ -1,16 +1,14 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-/// <summary>
-/// 작품 옆 World Space 좋아요 팻말(♥ 숫자).
-///  - 작품 근처(interactDistance 이내)에서 F 키, 또는 팻말을 바라보고 좌클릭 / 커서가 보일 때 버튼 클릭으로 좋아요 +1
-///  - 근처에 팻말이 여러 개면 가장 가까운 팻말 하나만 반응한다.
-///  - 숫자는 ExhibitionBackend(REST)를 통해 1관·2관 모두 같은 누적값으로 동기화된다.
-///  - artworkId는 작품마다 고유해야 하며, 1관/2관과 씬에 상관없이 같은 작품이면 같은 값을 쓴다.
-/// </summary>
+// 작품 옆 World Space 좋아요 팻말(♥ 숫자).
+//  - 작품 근처(interactDistance 이내)에서 F 키, 또는 팻말을 바라보고 좌클릭 / 커서가 보일 때 버튼 클릭으로 좋아요 +1
+//  - 근처에 팻말이 여러 개면 가장 가까운 팻말 하나만 반응한다.
+//  - 숫자는 ExhibitionBackend(REST)를 통해 1관·2관 모두 같은 누적값으로 동기화된다.
+//  - artworkId는 작품마다 고유해야 하며, 1관/2관과 씬에 상관없이 같은 작품이면 같은 값을 쓴다.
 public class ArtworkLikeSign : MonoBehaviour
 {
     private static readonly List<ArtworkLikeSign> All = new List<ArtworkLikeSign>();
@@ -118,7 +116,7 @@ public class ArtworkLikeSign : MonoBehaviour
         if (dir.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.LookRotation(dir);
     }
 
-    // ───────────────────────── 좋아요 ─────────────────────────
+    // 좋아요
 
     public void TryLike()
     {
@@ -154,9 +152,9 @@ public class ArtworkLikeSign : MonoBehaviour
         countText.color = AlreadyLiked ? likedColor : normalColor;
     }
 
-    // ───────────────────────── 근접/조준 판정 ─────────────────────────
+    // 근접/조준 판정
 
-    /// <summary>플레이어와 가장 가까운(범위 안) 팻말 하나. 프레임당 한 번만 계산.</summary>
+    // 플레이어와 가장 가까운(범위 안) 팻말 하나. 프레임당 한 번만 계산.
     private static ArtworkLikeSign GetFocused()
     {
         if (_focusFrame == Time.frameCount) return _focused;

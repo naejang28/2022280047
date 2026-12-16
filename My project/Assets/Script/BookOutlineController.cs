@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class BookOutlineController : MonoBehaviour
@@ -8,7 +8,7 @@ public class BookOutlineController : MonoBehaviour
 
     void Start()
     {
-        // 1. 꺼져 있는 아웃라인 컴포넌트 안전하게 가져오기
+        // 꺼져 있는 아웃라인 컴포넌트 안전하게 가져오기
         outlineComponent = GetComponentInChildren<Outline>(true);
 
         if (outlineComponent != null)

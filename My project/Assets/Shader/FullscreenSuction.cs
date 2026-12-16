@@ -1,4 +1,4 @@
-
+﻿
 using UnityEngine;
 
 public class FullscreenSuction : MonoBehaviour
@@ -31,7 +31,6 @@ public class FullscreenSuction : MonoBehaviour
 
     private void OnMouseDown()
     {
-        Debug.Log("책 클릭 감지!");
 
         if (bookAnimator == null)
         {
@@ -42,7 +41,6 @@ public class FullscreenSuction : MonoBehaviour
         bookAnimator.ResetTrigger("OpenBook");
         bookAnimator.SetTrigger("OpenBook");
 
-        Debug.Log("OpenBook 트리거 실행!");
     }
 
 

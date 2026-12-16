@@ -38,23 +38,21 @@ public class DoorOpenSceneController : MonoBehaviour
         playingEffect = false;
     }
 
-    // 💡 플레이어가 존(Trigger Collider) 영역 안으로 들어왔을 때
+    // 플레이어가 존(Trigger Collider) 영역 안으로 들어왔을 때
     void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("Player") || other.name.Contains("Player"))
         {
             isInsideZone = true;
-            Debug.Log("존(Zone) 진입: E키로 상호작용 가능");
         }
     }
 
-    // 💡 플레이어가 존(Trigger Collider) 영역을 벗어났을 때
+    // 플레이어가 존(Trigger Collider) 영역을 벗어났을 때
     void OnTriggerExit(Collider other)
     {
         if (other.CompareTag("Player") || other.name.Contains("Player"))
         {
             isInsideZone = false;
-            Debug.Log("존(Zone) 이탈: 상호작용 불가");
         }
     }
 
@@ -71,10 +69,9 @@ public class DoorOpenSceneController : MonoBehaviour
         // 키보드 'E' 키 입력만 허용 (마우스 좌클릭은 사용하지 않음)
         bool ePressed = !InputLock.IsLocked && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
 
-        // 💡 존 안에 있는 상태에서 E키나 마우스 클릭 중 하나라도 누르면 바로 작동!
+        // 존 안에 있는 상태에서 E키를 누르면 작동
         if (ePressed)
         {
-            Debug.Log("존 안에서 상호작용 입력 감지: 문 열림 연출 시작");
             StartDoorEffect();
         }
     }
@@ -88,7 +85,7 @@ public class DoorOpenSceneController : MonoBehaviour
                 if (!col.isTrigger) col.enabled = false;
         Physics.SyncTransforms();
 
-        // 1. 플레이어 및 카메라 이동/시점 조작 제한 (못 움직이게 고정)
+        // 플레이어 및 카메라 이동/시점 조작 제한 (못 움직이게 고정)
         SetControllersEnabled(false);
 
         // 연출 중 플레이어 위치 고정(어떤 이유로든 밀려 날아가지 않게)
@@ -98,24 +95,24 @@ public class DoorOpenSceneController : MonoBehaviour
             if (_pinCC != null) { _pinPos = _pinCC.transform.position; _pinned = true; }
         }
 
-        // 2. 마우스 커서 설정
+        // 마우스 커서 설정
         Cursor.visible = false;
         Cursor.lockState = CursorLockMode.Locked;
 
-        // 3. 파티클 재생
+        // 파티클 재생
         if (doorParticle != null)
         {
             doorParticle.Play();
         }
 
-        // 4. 문 애니메이션 트리거 실행
+        // 문 애니메이션 트리거 실행
         if (doorAnimator != null)
         {
             doorAnimator.ResetTrigger("OpenDoor");
             doorAnimator.SetTrigger("OpenDoor");
         }
 
-        // 5. 쉐이더 이펙트 타이머 가동 시작
+        // 쉐이더 이펙트 타이머 가동 시작
         if (fullscreenMaterial != null)
         {
             timer = 0f;
@@ -160,7 +157,6 @@ public class DoorOpenSceneController : MonoBehaviour
         // 연출 시간이 모두 끝나면 씬 이동
         if (t >= 1f)
         {
-            Debug.Log("연출 완료: 씬 이동 실행 -> " + SceneName);
             SceneFader.Go(SceneName);
         }
     }

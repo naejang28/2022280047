@@ -1,18 +1,16 @@
-using System.Collections;
+﻿using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-/// <summary>
-/// 화면 중앙 하단 채팅 입력 바.
-///  - 평소: "[Y] 채팅 입력" 바만 작게 표시(클릭해도 열림)
-///  - Y: 입력창 열기 + 즉시 포커스 / Enter: 전송 후 닫기 / Esc: 전송 없이 닫기
-///  - 입력창이 열려 있는 동안 InputLock으로 이동·상호작용·메뉴 단축키를 잠근다.
-///  - 전송된 메시지는 NetAvatar RPC를 통해 내 아바타 머리 위 말풍선으로 모두에게 표시된다.
-///  - WebGL에서는 WebGLImeInputField가 HTML 입력창을 겹쳐 한글(IME) 입력을 처리한다.
-/// </summary>
+// 화면 중앙 하단 채팅 입력 바.
+//  - 평소: "[Y] 채팅 입력" 바만 작게 표시(클릭해도 열림)
+//  - Y: 입력창 열기 + 즉시 포커스 / Enter: 전송 후 닫기 / Esc: 전송 없이 닫기
+//  - 입력창이 열려 있는 동안 InputLock으로 이동·상호작용·메뉴 단축키를 잠근다.
+//  - 전송된 메시지는 NetAvatar RPC를 통해 내 아바타 머리 위 말풍선으로 모두에게 표시된다.
+//  - WebGL에서는 WebGLImeInputField가 HTML 입력창을 겹쳐 한글(IME) 입력을 처리한다.
 public class ChatInputController : MonoBehaviour
 {
     public static ChatInputController Instance { get; private set; }
@@ -190,7 +188,7 @@ private void BuildKeyHints()
         if (Time.frameCount != _openedFrame && kb.escapeKey.wasPressedThisFrame) Close();
     }
 
-    // ───────────────────────── 열기/닫기 ─────────────────────────
+    // 열기/닫기
 
     public void Open()
     {
@@ -253,14 +251,14 @@ private void BuildKeyHints()
         }
     }
 
-    /// <summary>세션 전환/종료 시 강제로 닫는다.</summary>
+    // 세션 전환/종료 시 강제로 닫는다.
     public void ForceClose()
     {
         if (IsOpen) Close();
         InputLock.Release(this);
     }
 
-    // ───────────────────────── 전송 ─────────────────────────
+    // 전송
 
     private void OnSubmit(string text)
     {

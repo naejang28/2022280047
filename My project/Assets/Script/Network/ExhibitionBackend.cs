@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,25 +6,23 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.Networking;
 
-/// <summary>
-/// 1관/2관(서로 다른 Photon App ID) 사이에서 공유해야 하는 데이터를 Firebase Realtime Database(REST)로 합산한다.
-/// 공식 Firebase SDK 대신 UnityWebRequest만 사용하므로 WebGL 빌드에서 그대로 동작한다.
-///
-/// ── 데이터 구조 (DB_URL = firebaseDatabaseUrl) ──
-///   /likes/{artworkId}                 : 정수 누적 좋아요 (서버 increment로 원자적 +1)
-///   /presence/hall1/{clientId}         : 마지막 하트비트 서버 시각(ms)
-///   /presence/hall2/{clientId}         : 마지막 하트비트 서버 시각(ms)
-///
-/// ── 사용하는 REST 호출 ──
-///   GET    DB_URL/likes.json                         → 전체 좋아요 폴링 {"a":3,"b":5}
-///   PUT    DB_URL/likes/{id}.json  {".sv":{"increment":1}} → 좋아요 +1 (응답: 증가된 값)
-///   GET    DB_URL/presence/hall1.json, hall2.json    → 관별 접속자 폴링
-///   PUT    DB_URL/presence/hallN/{clientId}.json {".sv":"timestamp"} → 하트비트(응답: 서버 시각)
-///   DELETE DB_URL/presence/hallN/{clientId}.json     → 퇴장/관 이동
-///
-/// firebaseDatabaseUrl이 비어 있거나 요청이 실패하면 로컬 폴백(Mock)으로 안전하게 동작한다.
-///   - 좋아요: 이 기기(PlayerPrefs)에만 누적, 접속자: 현재 Photon 세션 인원만 표시
-/// </summary>
+// 1관/2관(서로 다른 Photon App ID) 사이에서 공유해야 하는 데이터를 Firebase Realtime Database(REST)로 합산한다.
+// 공식 Firebase SDK 대신 UnityWebRequest만 사용하므로 WebGL 빌드에서 그대로 동작한다.
+//
+// 데이터 구조 (DB_URL = firebaseDatabaseUrl)
+//   /likes/{artworkId}                 : 정수 누적 좋아요 (서버 increment로 원자적 +1)
+//   /presence/hall1/{clientId}         : 마지막 하트비트 서버 시각(ms)
+//   /presence/hall2/{clientId}         : 마지막 하트비트 서버 시각(ms)
+//
+// 사용하는 REST 호출
+//   GET    DB_URL/likes.json                         -> 전체 좋아요 폴링 {"a":3,"b":5}
+//   PUT    DB_URL/likes/{id}.json  {".sv":{"increment":1}} → 좋아요 +1 (응답: 증가된 값)
+//   GET    DB_URL/presence/hall1.json, hall2.json    -> 관별 접속자 폴링
+//   PUT    DB_URL/presence/hallN/{clientId}.json {".sv":"timestamp"} → 하트비트(응답: 서버 시각)
+//   DELETE DB_URL/presence/hallN/{clientId}.json     -> 퇴장/관 이동
+//
+// firebaseDatabaseUrl이 비어 있거나 요청이 실패하면 로컬 폴백(Mock)으로 안전하게 동작한다.
+//   - 좋아요: 이 기기(PlayerPrefs)에만 누적, 접속자: 현재 Photon 세션 인원만 표시
 public class ExhibitionBackend : MonoBehaviour
 {
     public static ExhibitionBackend Instance { get; private set; }
@@ -44,20 +42,20 @@ public class ExhibitionBackend : MonoBehaviour
     [Tooltip("이 시간(초) 이상 오래된 유령 접속 기록은 삭제를 시도")]
     [SerializeField] private float presenceCleanupSeconds = 180f;
 
-    /// <summary>좋아요 수가 바뀌면 (artworkId, count).</summary>
+    // 좋아요 수가 바뀌면 (artworkId, count).
     public event Action<string, int> LikeCountChanged;
-    /// <summary>관별 접속자 수가 갱신되면.</summary>
+    // 관별 접속자 수가 갱신되면.
     public event Action PresenceChanged;
 
     public bool IsMock => string.IsNullOrWhiteSpace(_dbUrl) || _serverDown;
     public string ClientId { get; private set; }
 
-    /// <summary>Firebase에서 받은 최신 관별 접속자 수가 있는지(없으면 현재 세션 인원만 표시).</summary>
+    // Firebase에서 받은 최신 관별 접속자 수가 있는지(없으면 현재 세션 인원만 표시).
     public bool HasLivePresence => !IsMock && _presenceOkTime > 0f && Time.unscaledTime - _presenceOkTime < presenceStaleSeconds;
 
     private readonly Dictionary<string, int> _likeCounts = new Dictionary<string, int>();
-    private readonly Dictionary<string, int> _registered = new Dictionary<string, int>();     // artworkId → 등록한 팻말 수
-    private readonly Dictionary<string, string> _safeToRaw = new Dictionary<string, string>(); // Firebase 키 → artworkId
+    private readonly Dictionary<string, int> _registered = new Dictionary<string, int>();     // artworkId -> 등록한 팻말 수
+    private readonly Dictionary<string, string> _safeToRaw = new Dictionary<string, string>(); // Firebase 키 -> artworkId
     private readonly Dictionary<string, int> _pendingLikes = new Dictionary<string, int>();    // 전송 중인 +1 개수
     private readonly int[] _hallCounts = new int[2];
     private readonly bool[] _hallOk = new bool[2];
@@ -70,7 +68,7 @@ public class ExhibitionBackend : MonoBehaviour
     private long _serverOffsetMs;       // 서버 시각 - 로컬 시각
     private Coroutine _syncLoop, _heartbeatLoop;
 
-    /// <summary>씬에 없으면 기본값으로 자동 생성한다.</summary>
+    // 씬에 없으면 기본값으로 자동 생성한다.
     public static ExhibitionBackend GetOrCreate()
     {
         if (Instance != null) return Instance;
@@ -141,7 +139,7 @@ public class ExhibitionBackend : MonoBehaviour
         return sb.ToString();
     }
 
-    // ───────────────────────── 좋아요 ─────────────────────────
+    // 좋아요
 
     public void Register(string artworkId)
     {
@@ -169,7 +167,7 @@ public class ExhibitionBackend : MonoBehaviour
         return _likeCounts.TryGetValue(artworkId, out int c) ? c : 0;
     }
 
-    /// <summary>좋아요 +1. 화면에는 즉시 반영(낙관적 갱신)하고, Firebase가 돌려준 값으로 다시 맞춘다.</summary>
+    // 좋아요 +1. 화면에는 즉시 반영(낙관적 갱신)하고, Firebase가 돌려준 값으로 다시 맞춘다.
     public void AddLike(string artworkId)
     {
         if (string.IsNullOrEmpty(artworkId)) return;
@@ -185,7 +183,7 @@ public class ExhibitionBackend : MonoBehaviour
         StartCoroutine(PutLike(artworkId, 1));
     }
 
-    /// <summary>좋아요 취소(-1). 0 아래로는 내려가지 않는다.</summary>
+    // 좋아요 취소(-1). 0 아래로는 내려가지 않는다.
     public void RemoveLike(string artworkId)
     {
         if (string.IsNullOrEmpty(artworkId)) return;
@@ -272,9 +270,9 @@ public class ExhibitionBackend : MonoBehaviour
     private static int MockLoad(string id) => PlayerPrefs.GetInt("like_mock_" + id, 0);
     private static void MockSave(string id, int count) => PlayerPrefs.SetInt("like_mock_" + id, count);
 
-    // ───────────────────────── 접속 현황 ─────────────────────────
+    // 접속 현황
 
-    /// <summary>현재 내가 있는 관(0=없음, 1, 2). 바뀌면 이전 관 기록을 지우고 새 관에 즉시 하트비트를 보낸다.</summary>
+    // 현재 내가 있는 관(0=없음, 1, 2). 바뀌면 이전 관 기록을 지우고 새 관에 즉시 하트비트를 보낸다.
     public void SetPresence(int hallNumber)
     {
         if (_presenceHall == hallNumber) return;
@@ -287,7 +285,7 @@ public class ExhibitionBackend : MonoBehaviour
         if (hallNumber != 0) StartCoroutine(SendHeartbeat());
     }
 
-    /// <param name="hallNumber">1 또는 2</param>
+    // hallNumber: 1 또는 2
     public int GetHallCount(int hallNumber)
     {
         return (hallNumber == 1 || hallNumber == 2) ? _hallCounts[hallNumber - 1] : 0;
@@ -386,7 +384,7 @@ public class ExhibitionBackend : MonoBehaviour
         UnityWebRequest.Delete($"{_dbUrl}/presence/hall{hall}/{ClientId}.json").SendWebRequest();
     }
 
-    // ───────────────────────── HTTP 공통 ─────────────────────────
+    // HTTP 공통
 
     private UnityWebRequest SendJson(string url, string verb, string json)
     {
@@ -400,7 +398,7 @@ public class ExhibitionBackend : MonoBehaviour
         return req;
     }
 
-    /// <summary>요청 결과를 확인하고, 실패하면 일정 시간 로컬 폴백으로 전환했다가 재시도한다.</summary>
+    // 요청 결과를 확인하고, 실패하면 일정 시간 로컬 폴백으로 전환했다가 재시도한다.
     private bool HandleResult(UnityWebRequest req, string label)
     {
         if (req.result == UnityWebRequest.Result.Success)
@@ -424,7 +422,7 @@ public class ExhibitionBackend : MonoBehaviour
 
     private static long NowMs() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
-    /// <summary>{"a":3,"b":5.0} 형태의 평평한 JSON 객체를 (키 → 숫자)로 파싱한다. null/빈 응답/숫자가 아닌 값은 무시.</summary>
+    // {"a":3,"b":5.0} 형태의 평평한 JSON 객체를 (키 → 숫자)로 파싱한다. null/빈 응답/숫자가 아닌 값은 무시.
     private static Dictionary<string, double> ParseNumberMap(string json)
     {
         var result = new Dictionary<string, double>();

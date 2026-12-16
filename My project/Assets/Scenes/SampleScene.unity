@@ -48425,10 +48425,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC3DF\uC544\uC9C0\uB294 \uC790\uC8FC\uBE5B \uB3C5 \uD3ED\uD3EC\uB97C
+  m_text: "\uC3DF\uC544\uC9C0\uB294 \uC790\uC90F\uBE5B \uB3C5 \uD3ED\uD3EC\uB97C
     \uC55E\uC73C\uB85C \uBC84\uC12F\uACFC \uC778\uAC04\uC758 \uC2E4\uB8E8\uC5E3\uC744
     \uBCFC \uC218 \uC788\uACE0, \uCEE4\uB2E4\uB780 \uBC84\uC12F\uB4E4\uC774 \uC8FC\uBCC0
-    \uBC30\uACBD\uC744 \uC560\uC6CC\uC2F8\uACE0\uC788\uB2E4."
+    \uBC30\uACBD\uC744 \uC5D0\uC6CC\uC2F8\uACE0 \uC788\uB2E4."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: a3fbcf62a5202c84b8b0336988563be5, type: 2}
   m_sharedMaterial: {fileID: 6276343046307051649, guid: a3fbcf62a5202c84b8b0336988563be5, type: 2}
@@ -49842,7 +49842,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Interect to Exit
+  m_text: Interact to Exit
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

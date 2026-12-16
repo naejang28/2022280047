@@ -2,22 +2,20 @@
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// 3인칭 궤도 카메라. FirstPersonMover는 수정하지 않고 그 위에 얹는다.
-///
-/// - 마우스 시점(yaw/pitch)은 기존 FirstPersonMover가 계산한 값을 그대로 읽는다.
-///   (yaw = Player 루트 회전, pitch = 카메라 localRotation.x) → 감도 슬라이더/이동 방향이 그대로 유지된다.
-///   이동이 카메라 기준이라 W = 카메라가 보는 방향으로 전진.
-/// - 카메라는 LateUpdate에서 Player 뒤쪽으로 배치하고, 벽에 막히면 앞으로 당긴다.
-/// - 씬 파일을 수정하지 않도록, 씬이 로드될 때 FirstPersonMover가 있는 Player에 자동 부착된다.
-///
-/// 조작: 마우스/오른쪽 스틱 = 시점, 휠 또는 패드 L1/R1 = 거리, Z = 어깨 좌/우, V = 1/3인칭 전환(기본 1인칭).
-/// </summary>
+// 3인칭 궤도 카메라. FirstPersonMover는 수정하지 않고 그 위에 얹는다.
+//
+// - 마우스 시점(yaw/pitch)은 기존 FirstPersonMover가 계산한 값을 그대로 읽는다.
+//   (yaw = Player 루트 회전, pitch = 카메라 localRotation.x) -> 감도 슬라이더/이동 방향이 그대로 유지된다.
+//   이동이 카메라 기준이라 W = 카메라가 보는 방향으로 전진.
+// - 카메라는 LateUpdate에서 Player 뒤쪽으로 배치하고, 벽에 막히면 앞으로 당긴다.
+// - 씬 파일을 수정하지 않도록, 씬이 로드될 때 FirstPersonMover가 있는 Player에 자동 부착된다.
+//
+// 조작: 마우스/오른쪽 스틱 = 시점, 휠 또는 패드 L1/R1 = 거리, Z = 어깨 좌/우, V = 1/3인칭 전환(기본 1인칭).
 [DefaultExecutionOrder(-100)] // 닉네임/표시판 빌보드(LateUpdate)보다 먼저 카메라를 확정한다.
 [RequireComponent(typeof(FirstPersonMover))]
 public class ThirdPersonCamera : MonoBehaviour
 {
-    /// <summary>현재 3인칭 시점인가. NetAvatar가 로컬 몸체 표시/방향 계산에 사용한다.</summary>
+    // 현재 3인칭 시점인가. NetAvatar가 로컬 몸체 표시/방향 계산에 사용한다.
     public static bool IsActive { get; private set; }
 
     [Header("거리")]
@@ -88,7 +86,7 @@ public class ThirdPersonCamera : MonoBehaviour
     private float _curDist;
     private bool _dirty;
 
-    // ───────────────────────── 자동 부착 ─────────────────────────
+    // 자동 부착
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -107,7 +105,7 @@ public class ThirdPersonCamera : MonoBehaviour
                 mover.gameObject.AddComponent<ThirdPersonCamera>();
     }
 
-    // ───────────────────────── 수명 ─────────────────────────
+    // 수명
 
     private void Awake()
     {
@@ -152,7 +150,7 @@ public class ThirdPersonCamera : MonoBehaviour
         }
     }
 
-    // ───────────────────────── 입력 ─────────────────────────
+    // 입력
 
     private void Update()
     {
@@ -205,7 +203,7 @@ public class ThirdPersonCamera : MonoBehaviour
         heightOffset = Mathf.Clamp(heightOffset, minHeightOffset, maxHeightOffset);
     }
 
-    // ───────────────────────── 카메라 배치 ─────────────────────────
+    // 카메라 배치
 
 private void LateUpdate()
     {
@@ -263,11 +261,9 @@ private void LateUpdate()
         AdaptNearClip();
     }
 
-/// <summary>
-    /// near 평면(모서리 포함)이 벽을 넘지 않도록 near를 자동 조절한다.
-    /// 평면 위 9개 점 방향으로 짧은 레이를 쏴서, 가장 가까운 벽까지 들어가지 않는 최대 near를 구한다.
-    /// 벽이 없으면 카메라 원래 near로 돌아가 먼 곳의 깊이 정밀도를 유지한다.
-    /// </summary>
+    // near 평면(모서리 포함)이 벽을 넘지 않도록 near를 자동 조절한다.
+    // 평면 위 9개 점 방향으로 짧은 레이를 쏴서, 가장 가까운 벽까지 들어가지 않는 최대 near를 구한다.
+    // 벽이 없으면 카메라 원래 near로 돌아가 먼 곳의 깊이 정밀도를 유지한다.
     private void AdaptNearClip()
     {
         if (_camComp == null) return;

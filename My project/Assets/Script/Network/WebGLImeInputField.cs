@@ -1,28 +1,26 @@
-using System;
+﻿using System;
 using System.Runtime.InteropServices;
 using AOT;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-/// <summary>
-/// WebGL 빌드에서 TMP_InputField의 한글(IME) 입력을 가능하게 하는 브리지.
-///
-/// Unity WebGL 캔버스는 한글 조합 입력을 직접 받지 못하므로, 입력창이 선택되면
-/// 같은 위치·크기에 실제 HTML &lt;input&gt;을 겹쳐 띄우고(Plugins/WebGL/WebGLImeInput.jslib),
-/// 입력값을 TMP_InputField에 그대로 반영한다.
-///  - Enter: 조합 완료 후 TMP_InputField.onSubmit 호출
-///  - Esc / 입력창 밖 클릭: Canceled 이벤트
-/// 에디터와 WebGL 이외 플랫폼에서는 아무것도 하지 않는다(일반 TMP_InputField 동작).
-/// 채팅창뿐 아니라 타이틀의 닉네임 입력창에도 붙여 쓸 수 있다.
-/// </summary>
+// WebGL 빌드에서 TMP_InputField의 한글(IME) 입력을 가능하게 하는 브리지.
+//
+// Unity WebGL 캔버스는 한글 조합 입력을 직접 받지 못하므로, 입력창이 선택되면
+// 같은 위치·크기에 실제 HTML <input>을 겹쳐 띄우고(Plugins/WebGL/WebGLImeInput.jslib),
+// 입력값을 TMP_InputField에 그대로 반영한다.
+//  - Enter: 조합 완료 후 TMP_InputField.onSubmit 호출
+//  - Esc / 입력창 밖 클릭: Canceled 이벤트
+// 에디터와 WebGL 이외 플랫폼에서는 아무것도 하지 않는다(일반 TMP_InputField 동작).
+// 채팅창뿐 아니라 타이틀의 닉네임 입력창에도 붙여 쓸 수 있다.
 [RequireComponent(typeof(TMP_InputField))]
 public class WebGLImeInputField : MonoBehaviour, ISelectHandler
 {
     [Tooltip("HTML 입력창 좌우 여백(px, 1920x1080 기준이 아니라 실제 화면 px)")]
     [SerializeField] private float horizontalPadding = 16f;
 
-    /// <summary>Esc 또는 포커스 이탈로 입력이 취소되었을 때.</summary>
+    // Esc 또는 포커스 이탈로 입력이 취소되었을 때.
     public event Action Canceled;
 
     public static bool IsSupported
@@ -67,7 +65,7 @@ public class WebGLImeInputField : MonoBehaviour, ISelectHandler
             _field.shouldHideMobileInput = true;
 
             // TMP_InputField는 텍스트가 바뀔 때마다 placeholder를 스스로 다시 켠다(UpdateLabel).
-            // enabled 토글로는 못 막아서 HTML 입력창의 placeholder와 글자가 겹쳐 보였다 → CanvasGroup 알파로 숨긴다.
+            // enabled 토글로는 못 막아서 HTML 입력창의 placeholder와 글자가 겹쳐 보였다 -> CanvasGroup 알파로 숨긴다.
             Transform holder = _field.textViewport != null ? _field.textViewport : _field.transform;
             _hideGroup = holder.GetComponent<CanvasGroup>();
             if (_hideGroup == null) _hideGroup = holder.gameObject.AddComponent<CanvasGroup>();
@@ -84,7 +82,7 @@ public class WebGLImeInputField : MonoBehaviour, ISelectHandler
         if (IsSupported && _field.interactable) OpenOverlay();
     }
 
-    /// <summary>코드에서 입력창을 바로 열 때 사용(예: Y 키).</summary>
+    // 코드에서 입력창을 바로 열 때 사용(예: Y 키).
     public void Focus()
     {
         if (IsSupported)
@@ -152,7 +150,7 @@ public class WebGLImeInputField : MonoBehaviour, ISelectHandler
 #endif
     }
 
-    // ───────────────────────── JS → C# 콜백 ─────────────────────────
+    // JS -> C# 콜백
 
     [MonoPInvokeCallback(typeof(Action<string>))]
     private static void OnJsChanged(string value)
@@ -185,14 +183,14 @@ public class WebGLImeInputField : MonoBehaviour, ISelectHandler
         target.Canceled?.Invoke();
     }
 
-    // ───────────────────────── 유틸 ─────────────────────────
+    // 유틸
 
     private void SetTmpTextVisible(bool visible)
     {
         if (_hideGroup != null) _hideGroup.alpha = visible ? 1f : 0f;
     }
 
-    /// <summary>입력 영역의 화면 좌표(px, 좌하단 원점).</summary>
+    // 입력 영역의 화면 좌표(px, 좌하단 원점).
     private Rect GetScreenRect()
     {
         var corners = new Vector3[4];

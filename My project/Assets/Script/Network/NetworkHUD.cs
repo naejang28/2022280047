@@ -1,16 +1,14 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 
-/// <summary>
-/// 네트워크 HUD 루트(채팅 입력 바 + 현황 뱃지 + 안내 토스트).
-/// NetworkSessionManager가 프리팹을 한 번 생성해 DontDestroyOnLoad로 유지한다.
-///  - 월드 씬(Outside/SampleScene)에서만 보이고 타이틀에서는 숨긴다.
-///  - Alt를 누르고 있는 동안 커서를 풀어 뱃지 버튼/채팅 바를 마우스로 누를 수 있게 한다(그동안 이동 잠금).
-///  - NetworkSessionManager.Notice 문구를 상단 토스트로 보여 준다.
-/// </summary>
+// 네트워크 HUD 루트(채팅 입력 바 + 현황 뱃지 + 안내 토스트).
+// NetworkSessionManager가 프리팹을 한 번 생성해 DontDestroyOnLoad로 유지한다.
+//  - 월드 씬(Outside/SampleScene)에서만 보이고 타이틀에서는 숨긴다.
+//  - Alt를 누르고 있는 동안 커서를 풀어 뱃지 버튼/채팅 바를 마우스로 누를 수 있게 한다(그동안 이동 잠금).
+//  - NetworkSessionManager.Notice 문구를 상단 토스트로 보여 준다.
 public class NetworkHUD : MonoBehaviour
 {
     [Header("Root")]
@@ -64,7 +62,7 @@ public class NetworkHUD : MonoBehaviour
         UpdateToast();
     }
 
-    // ───────────────────────── 토스트 ─────────────────────────
+    // 토스트
 
     public void ShowToast(string message)
     {
@@ -81,7 +79,7 @@ public class NetworkHUD : MonoBehaviour
         toastGroup.alpha = Mathf.Clamp01(_toastRemain / 0.5f);
     }
 
-    // ───────────────────────── Alt 커서 ─────────────────────────
+    // Alt 커서
 
     private void UpdateFreeCursor(bool hudVisible)
     {

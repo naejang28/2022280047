@@ -1,6 +1,6 @@
-using UnityEngine;
+﻿using UnityEngine;
 
-/// <summary>World Space 닉네임 Canvas가 항상 카메라를 정면으로 바라보게 한다(빌보드).</summary>
+// World Space 닉네임 Canvas가 항상 카메라를 정면으로 바라보게 한다(빌보드).
 public class NicknameBillboard : MonoBehaviour
 {
     private Camera _cam;

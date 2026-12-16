@@ -4,21 +4,19 @@ using UnityEngine.Events;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-/// <summary>
-/// 블록 캐릭터 제작 화면 (캐릭터 설정 패널 안에서 동작).
-///
-/// - 미리보기: 게임 월드에서 멀리 떨어진 곳(StageOrigin)에 블록 메시를 만들고, 전용 카메라(레이어 31만 렌더)가
-///   RenderTexture에 그려 RawImage로 보여준다. 마우스 위치를 그 카메라의 광선으로 바꿔 z=0 평면의 칸을 직접 계산한다.
-/// - 그리는 칸은 정사각형(Width x Height 격자 + 정사각형 미리보기 화면).
-/// - 보기는 앞면/뒷면 두 가지뿐(회전 없음). 뒷면에서 봐도 같은 칸을 편집한다(좌우만 거울상).
-/// - 조작: 배치/삭제/채색 모드, 좌클릭(드래그 가능). 블록은 항상 흰색으로 놓이고, 색상 선택은 채색 모드에서만 보인다. 채색은 지금 보고 있는 면(앞면 또는 뒷면)만 칠한다.
-///   옆/위/아래 면은 앞면·뒷면 색에서 자동으로 채워진다. 보기 전환은 버튼 1개(뒷면 보기 <-> 앞면 보기).
-/// - 입력은 프로젝트와 같은 새 Input System(Mouse.current). Time.timeScale 0에서도 동작(deltaTime 미사용).
-/// - 저장은 PlayerPrefs에 한다. 취소는 저장본으로 되돌린다.
-/// </summary>
+// 블록 캐릭터 제작 화면 (캐릭터 설정 패널 안에서 동작).
+//
+// - 미리보기: 게임 월드에서 멀리 떨어진 곳(StageOrigin)에 블록 메시를 만들고, 전용 카메라(레이어 31만 렌더)가
+//   RenderTexture에 그려 RawImage로 보여준다. 마우스 위치를 그 카메라의 광선으로 바꿔 z=0 평면의 칸을 직접 계산한다.
+// - 그리는 칸은 정사각형(Width x Height 격자 + 정사각형 미리보기 화면).
+// - 보기는 앞면/뒷면 두 가지뿐(회전 없음). 뒷면에서 봐도 같은 칸을 편집한다(좌우만 거울상).
+// - 조작: 배치/삭제/채색 모드, 좌클릭(드래그 가능). 블록은 항상 흰색으로 놓이고, 색상 선택은 채색 모드에서만 보인다. 채색은 지금 보고 있는 면(앞면 또는 뒷면)만 칠한다.
+//   옆/위/아래 면은 앞면·뒷면 색에서 자동으로 채워진다. 보기 전환은 버튼 1개(뒷면 보기 <-> 앞면 보기).
+// - 입력은 프로젝트와 같은 새 Input System(Mouse.current). Time.timeScale 0에서도 동작(deltaTime 미사용).
+// - 저장은 PlayerPrefs에 한다. 취소는 저장본으로 되돌린다.
 public class BlockCharacterEditor : MonoBehaviour
 {
-    /// <summary>저장/취소 후 패널을 닫아 달라는 요청. CharacterSettingsMenu가 연결한다.</summary>
+    // 저장/취소 후 패널을 닫아 달라는 요청. CharacterSettingsMenu가 연결한다.
     public System.Action CloseRequested;
 
     private const int PreviewLayer = 31;               // 프로젝트에서 이름 없이 비어 있는 레이어
@@ -88,7 +86,7 @@ public class BlockCharacterEditor : MonoBehaviour
     private Mesh[] _walkMeshes = new Mesh[0];
     private float _walkCycle;
 
-    // ───────────────────────── 생성 ─────────────────────────
+    // 생성
 
     public void Init(GameObject buttonTemplate, GameObject textTemplate)
     {
@@ -444,7 +442,7 @@ public class BlockCharacterEditor : MonoBehaviour
         return tmp;
     }
 
-    // ───────────────────────── 열기 / 닫기 ─────────────────────────
+    // 열기 / 닫기
 
     private void OnEnable()
     {
@@ -482,7 +480,7 @@ public class BlockCharacterEditor : MonoBehaviour
         if (_checkTex != null) Destroy(_checkTex);
     }
 
-    // ───────────────────────── 버튼 동작 ─────────────────────────
+    // 버튼 동작
 
     private void SetMode(Mode m)
     {
@@ -579,7 +577,7 @@ public class BlockCharacterEditor : MonoBehaviour
         CloseRequested?.Invoke();
     }
 
-    // ───────────────────────── 매 프레임 ─────────────────────────
+    // 매 프레임
 
     private void Update()
     {
@@ -607,7 +605,7 @@ public class BlockCharacterEditor : MonoBehaviour
         UpdateStatus();
     }
 
-    /// <summary>광선이 z=0 평면과 만나는 칸에 현재 모드를 적용한다. 앞/뒤 어느 쪽에서 봐도 같은 칸이다.</summary>
+    // 광선이 z=0 평면과 만나는 칸에 현재 모드를 적용한다. 앞/뒤 어느 쪽에서 봐도 같은 칸이다.
     private void Act(Ray ray)
     {
         if (Mathf.Abs(ray.direction.z) < 1e-5f) return;
@@ -632,7 +630,7 @@ public class BlockCharacterEditor : MonoBehaviour
         }
     }
 
-    /// <summary>마우스 위치 → 미리보기 카메라 광선 → 캐릭터 로컬 공간 광선. 미리보기 밖이면 false.</summary>
+    // 마우스 위치 -> 미리보기 카메라 광선 -> 캐릭터 로컬 공간 광선. 미리보기 밖이면 false.
     private bool TryGetLocalRay(Vector2 screen, out Ray local)
     {
         local = default;

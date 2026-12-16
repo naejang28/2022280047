@@ -1,12 +1,10 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 
-/// <summary>
-/// 아바타 머리 위 하트(♥) 리액션.
-///  - NicknameCanvas(World Space, NicknameBillboard로 카메라를 향함)의 자식으로 두면 빌보드가 자동 적용된다.
-///  - Play()를 호출하면 하트가 떠오르며 duration 뒤 사라진다. 연속 호출하면 처음부터 다시 재생된다.
-///  - 멀리 있는 아바타의 하트는 숨겨 시야를 가리지 않는다.
-/// </summary>
+// 아바타 머리 위 하트(♥) 리액션.
+//  - NicknameCanvas(World Space, NicknameBillboard로 카메라를 향함)의 자식으로 두면 빌보드가 자동 적용된다.
+//  - Play()를 호출하면 하트가 떠오르며 duration 뒤 사라진다. 연속 호출하면 처음부터 다시 재생된다.
+//  - 멀리 있는 아바타의 하트는 숨겨 시야를 가리지 않는다.
 [RequireComponent(typeof(RectTransform))]
 public class HeartReaction : MonoBehaviour
 {

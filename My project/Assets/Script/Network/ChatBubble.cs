@@ -1,12 +1,10 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 
-/// <summary>
-/// 아바타 머리 위(닉네임 위쪽) 말풍선.
-///  - NicknameCanvas(World Space, NicknameBillboard로 카메라를 향함)의 자식으로 두면 빌보드가 자동 적용된다.
-///  - Show()를 다시 호출하면 내용이 바뀌고 표시 시간이 처음부터 다시 시작된다.
-///  - 일정 시간 뒤 페이드아웃, 멀리 있는 아바타의 말풍선은 숨겨 시야를 가리지 않는다.
-/// </summary>
+// 아바타 머리 위(닉네임 위쪽) 말풍선.
+//  - NicknameCanvas(World Space, NicknameBillboard로 카메라를 향함)의 자식으로 두면 빌보드가 자동 적용된다.
+//  - Show()를 다시 호출하면 내용이 바뀌고 표시 시간이 처음부터 다시 시작된다.
+//  - 일정 시간 뒤 페이드아웃, 멀리 있는 아바타의 말풍선은 숨겨 시야를 가리지 않는다.
 [RequireComponent(typeof(RectTransform))]
 public class ChatBubble : MonoBehaviour
 {
@@ -88,7 +86,7 @@ public class ChatBubble : MonoBehaviour
         return d > maxVisibleDistance ? 0f : 1f;
     }
 
-    /// <summary>텍스트 길이에 맞춰 배경 크기를 정한다(최대 폭을 넘으면 줄바꿈).</summary>
+    // 텍스트 길이에 맞춰 배경 크기를 정한다(최대 폭을 넘으면 줄바꿈).
     private void Resize(string message)
     {
         Vector2 pref = messageText.GetPreferredValues(message, maxTextWidth, 0f);

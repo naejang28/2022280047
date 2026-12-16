@@ -40,7 +40,7 @@ public class PlayerInteractor : MonoBehaviour
 
         if (nearby == null) return;        // 가까운 작품이 없으면 무시
 
-        // 🛡️ [안전장치 추가] 패널이 연결되어 있는지 확인
+        // 패널이 연결되어 있는지 확인
         if (nearby.panel == null)
         {
             Debug.LogWarning($"[{nearby.gameObject.name}] 전시물에 연결된 패널(Panel)이 없습니다! 인스펙터창을 확인해주세요.", nearby.gameObject);

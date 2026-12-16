@@ -1,11 +1,9 @@
-using UnityEngine;
+﻿using UnityEngine;
 
-/// <summary>
-/// 네트워크 전송용 캐릭터 압축.
-/// 형식: [버전 1바이트] + [격자 점유 비트마스크 ceil(W*H/8)바이트] + [블록당 1바이트: 앞색(상위 4비트) | 뒷색(하위 4비트)].
-/// 칸 순서는 y 바깥, x 안쪽(i = y*Width + x). 최대 1 + 41 + 324 = 366바이트.
-/// 잘못된 데이터는 null을 반환한다(상대가 보낸 값이므로 검증을 통과해야만 적용).
-/// </summary>
+// 네트워크 전송용 캐릭터 압축.
+// 형식: [버전 1바이트] + [격자 점유 비트마스크 ceil(W*H/8)바이트] + [블록당 1바이트: 앞색(상위 4비트) | 뒷색(하위 4비트)].
+// 칸 순서는 y 바깥, x 안쪽(i = y*Width + x). 최대 1 + 41 + 324 = 366바이트.
+// 잘못된 데이터는 null을 반환한다(상대가 보낸 값이므로 검증을 통과해야만 적용).
 public static class BlockCharacterPacker
 {
     public const byte PackedVersion = 1;
@@ -33,7 +31,7 @@ public static class BlockCharacterPacker
         return b;
     }
 
-    /// <summary>검증에 실패하면 null. len은 b에서 실제로 쓸 길이.</summary>
+    // 검증에 실패하면 null. len은 b에서 실제로 쓸 길이.
     public static BlockCharacterData Unpack(byte[] b, int len)
     {
         if (b == null || len < 1 + MaskBytes || len > MaxPacked || len > b.Length) return null;

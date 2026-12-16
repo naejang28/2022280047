@@ -1,11 +1,9 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Title 씬: '입장하기' 버튼 → 닉네임 입력 → 세션 입장 흐름.
-/// 기존 타이틀 UI는 그대로 두고, 그 위에 닉네임 패널만 띄운다.
-/// </summary>
+// Title 씬: '입장하기' 버튼 -> 닉네임 입력 -> 세션 입장 흐름.
+// 기존 타이틀 UI는 그대로 두고, 그 위에 닉네임 패널만 띄운다.
 public class TitleFlowController : MonoBehaviour
 {
     [Header("UI")]

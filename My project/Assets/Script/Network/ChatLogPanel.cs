@@ -1,14 +1,12 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// 채팅창 위에 쌓이는 채팅 로그. 기존 NetAvatar.ChatReceived 이벤트만 구독한다.
-///  - 메시지 기록은 static이라 씬이 바뀌어도 유지(최대 MaxLines줄).
-///  - 새 메시지가 오면 맨 아래로 스크롤. 위로 올려 보려면 Alt로 커서를 켜고 휠 사용.
-///  - 메뉴가 열려 있는 동안은 숨긴다.
-/// </summary>
+// 채팅창 위에 쌓이는 채팅 로그. 기존 NetAvatar.ChatReceived 이벤트만 구독한다.
+//  - 메시지 기록은 static이라 씬이 바뀌어도 유지(최대 MaxLines줄).
+//  - 새 메시지가 오면 맨 아래로 스크롤. 위로 올려 보려면 Alt로 커서를 켜고 휠 사용.
+//  - 메뉴가 열려 있는 동안은 숨긴다.
 public class ChatLogPanel : MonoBehaviour
 {
     private const int MaxLines = 100;

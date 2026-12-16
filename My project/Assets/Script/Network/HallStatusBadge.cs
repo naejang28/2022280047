@@ -1,13 +1,11 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// 우상단 현황 뱃지: 현재 관 + 전체 동시 접속자 수(1관+2관) + [다른 관 이동] 버튼.
-///  - 전체 인원은 ExhibitionBackend(REST)의 관별 집계를 사용한다.
-///    서버가 없거나 응답이 없으면 현재 Photon 세션 인원만 "현재 관 N명"으로 표시한다.
-///  - 버튼은 Alt를 누른 상태(커서 표시)에서 클릭할 수 있다.
-/// </summary>
+// 우상단 현황 뱃지: 현재 관 + 전체 동시 접속자 수(1관+2관) + [다른 관 이동] 버튼.
+//  - 전체 인원은 ExhibitionBackend(REST)의 관별 집계를 사용한다.
+//    서버가 없거나 응답이 없으면 현재 Photon 세션 인원만 "현재 관 N명"으로 표시한다.
+//  - 버튼은 Alt를 누른 상태(커서 표시)에서 클릭할 수 있다.
 public class HallStatusBadge : MonoBehaviour
 {
     [Header("UI")]

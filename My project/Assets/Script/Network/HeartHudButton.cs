@@ -1,13 +1,11 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// HUD 하트 리액션 버튼 + 내가 보낸 하트의 화면 피드백.
-///  - 1인칭이라 내 아바타의 머리 위 하트는 내 화면에 보이지 않으므로, 하트를 보내면(H 키/버튼 모두)
-///    버튼 위에 ♥가 잠깐 떠올라 전송됐음을 알려 준다.
-///  - 버튼은 Alt를 누른 상태(커서 표시)에서 클릭할 수 있다.
-/// </summary>
+// HUD 하트 리액션 버튼 + 내가 보낸 하트의 화면 피드백.
+//  - 1인칭이라 내 아바타의 머리 위 하트는 내 화면에 보이지 않으므로, 하트를 보내면(H 키/버튼 모두)
+//    버튼 위에 ♥가 잠깐 떠올라 전송됐음을 알려 준다.
+//  - 버튼은 Alt를 누른 상태(커서 표시)에서 클릭할 수 있다.
 public class HeartHudButton : MonoBehaviour
 {
     [SerializeField] private Button button;

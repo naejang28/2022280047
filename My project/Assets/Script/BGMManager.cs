@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -72,7 +72,7 @@ public class BGMManager : MonoBehaviour
     }
 
 
-    // ---------- 외부에서 호출 가능한 함수 (UI 버튼 연결용) ----------
+    // 외부에서 호출 가능한 함수 (UI 버튼 연결용)
     public void Play(int index) { Play(index, true); }
 
     public void Next()
@@ -99,7 +99,7 @@ public class BGMManager : MonoBehaviour
         if (!muted && fadeRoutine == null) source.volume = volume;
     }
 
-    // ---------- 내부 로직 ----------
+    // 내부 로직
     private void Play(int index, bool fade)
     {
         if (tracks == null || index < 0 || index >= tracks.Length) return;

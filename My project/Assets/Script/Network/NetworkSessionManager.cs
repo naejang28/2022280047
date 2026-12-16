@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Threading.Tasks;
 using Fusion;
@@ -6,12 +6,12 @@ using Fusion.Photon.Realtime;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>입력한 닉네임을 씬 간에 전달하기 위한 저장소.</summary>
+// 입력한 닉네임을 씬 간에 전달하기 위한 저장소.
 public static class PlayerProfile
 {
     public static string Nickname = "";
 
-    /// <summary>닉네임 정리: 제어문자/리치텍스트(&lt; &gt;) 제거, 공백 정리, 길이 제한. 결과가 비면 null.</summary>
+    // 닉네임 정리: 제어문자/리치텍스트(< >) 제거, 공백 정리, 길이 제한. 결과가 비면 null.
     public static string Sanitize(string raw, int maxLength = 12)
     {
         if (string.IsNullOrWhiteSpace(raw)) return null;
@@ -47,22 +47,20 @@ public enum SwitchResult
     RestoreFailed
 }
 
-/// <summary>
-/// Fusion 2 Shared 모드 세션 매니저 (씬이 바뀌어도 유지되는 싱글톤).
-///
-/// ■ 1관/2관 분산 접속 (20 CCU 무료 App ID 2개)
-///  - 1관: appIdHall1 + sessionNameHall1, 2관: appIdHall2 + sessionNameHall2
-///  - 기본 PhotonAppSettings 에셋은 건드리지 않고, 런타임 복사본(GetCopy)의 AppIdFusion만 바꿔
-///    StartGameArgs.CustomPhotonAppSettings로 전달한다.
-///  - 입장 시 1관 → (만석/CCU 초과/실패) → 2관 순서로 자동 시도한다.
-///
-/// ■ 세션 이름: appendSceneToSessionName이 켜져 있으면 "{세션 이름}_{씬 이름}" (예: ExhibitionHall_1_Outside)
-///  - 같은 관 안에서도 씬(야외/실내)마다 세션이 따로이므로, 같은 씬에 있는 사람끼리만 서로 보인다.
-///  - 문/책 등으로 씬을 이동하면(SceneFader 훅) 같은 관의 다음 씬 세션으로 다시 접속한다.
-///
-/// ■ 관 전환(SwitchHallAsync): 현재 Runner를 Shutdown → 대상 관 접속 → 실패 시 원래 관으로 복구.
-///    같은 씬을 다시 시작하므로 Fusion의 Scene Take-Over로 씬을 다시 로드하지 않고 현재 위치를 유지한다.
-/// </summary>
+// Fusion 2 Shared 모드 세션 매니저 (씬이 바뀌어도 유지되는 싱글톤).
+//
+// ■ 1관/2관 분산 접속 (20 CCU 무료 App ID 2개)
+//  - 1관: appIdHall1 + sessionNameHall1, 2관: appIdHall2 + sessionNameHall2
+//  - 기본 PhotonAppSettings 에셋은 건드리지 않고, 런타임 복사본(GetCopy)의 AppIdFusion만 바꿔
+//    StartGameArgs.CustomPhotonAppSettings로 전달한다.
+//  - 입장 시 1관 -> (만석/CCU 초과/실패) -> 2관 순서로 자동 시도한다.
+//
+// ■ 세션 이름: appendSceneToSessionName이 켜져 있으면 "{세션 이름}_{씬 이름}" (예: ExhibitionHall_1_Outside)
+//  - 같은 관 안에서도 씬(야외/실내)마다 세션이 따로이므로, 같은 씬에 있는 사람끼리만 서로 보인다.
+//  - 문/책 등으로 씬을 이동하면(SceneFader 훅) 같은 관의 다음 씬 세션으로 다시 접속한다.
+//
+// ■ 관 전환(SwitchHallAsync): 현재 Runner를 Shutdown -> 대상 관 접속 -> 실패 시 원래 관으로 복구.
+//    같은 씬을 다시 시작하므로 Fusion의 Scene Take-Over로 씬을 다시 로드하지 않고 현재 위치를 유지한다.
 public class NetworkSessionManager : MonoBehaviour
 {
     public static NetworkSessionManager Instance { get; private set; }
@@ -100,11 +98,11 @@ public class NetworkSessionManager : MonoBehaviour
     [Tooltip("채팅 입력 바 / 현황 뱃지 / 안내 토스트가 들어 있는 HUD 프리팹 (씬이 바뀌어도 유지)")]
     [SerializeField] private GameObject hudPrefab;
 
-    /// <summary>접속에 성공해 관이 정해질 때마다(최초 입장, 씬 이동, 관 전환) 호출. 인자: 관 인덱스(0=1관, 1=2관)</summary>
+    // 접속에 성공해 관이 정해질 때마다(최초 입장, 씬 이동, 관 전환) 호출. 인자: 관 인덱스(0=1관, 1=2관)
     public event Action<int> HallChanged;
-    /// <summary>현재 세션을 종료하기 직전에 호출(채팅창 닫기, 입력 잠금 해제 등 정리용).</summary>
+    // 현재 세션을 종료하기 직전에 호출(채팅창 닫기, 입력 잠금 해제 등 정리용).
     public event Action SessionEnding;
-    /// <summary>화면 안내 문구(토스트).</summary>
+    // 화면 안내 문구(토스트).
     public event Action<string> Notice;
 
     public bool IsJoining { get; private set; }
@@ -115,7 +113,7 @@ public class NetworkSessionManager : MonoBehaviour
     public NetworkRunner Runner => _runner;
     public bool IsInWorld => IsWorldScene(SceneManager.GetActiveScene().name);
 
-    /// <summary>현재 접속한 Photon 세션(같은 관·같은 씬)의 인원 수.</summary>
+    // 현재 접속한 Photon 세션(같은 관·같은 씬)의 인원 수.
     public int CurrentSessionPlayerCount
     {
         get
@@ -172,7 +170,7 @@ public class NetworkSessionManager : MonoBehaviour
         if (_hud != null) Destroy(_hud);
     }
 
-    /// <summary>타이틀 화면에 보여줄 안내 문구(연결 끊김 등)를 한 번만 꺼내 준다.</summary>
+    // 타이틀 화면에 보여줄 안내 문구(연결 끊김 등)를 한 번만 꺼내 준다.
     public string ConsumeMessage()
     {
         string m = _pendingMessage;
@@ -180,11 +178,11 @@ public class NetworkSessionManager : MonoBehaviour
         return m;
     }
 
-    /// <summary>화면에 표시하는 이름. 인덱스 0 = 1서버, 1 = 2서버.</summary>
+    // 화면에 표시하는 이름. 인덱스 0 = 1서버, 1 = 2서버.
     public string GetHallDisplayName(int hall) => hall == 1 ? "2서버" : "1서버";
     public int GetHallMaxPlayers(int hall) => hall == 1 ? maxPlayersHall2 : maxPlayersHall1;
 
-    // ───────────────────────── 최초 입장 (타이틀 → 첫 월드 씬) ─────────────────────────
+    // 최초 입장 (타이틀 -> 첫 월드 씬)
 
     public async Task<JoinResult> JoinAsync(Action<string> onStatus)
     {
@@ -209,9 +207,9 @@ public class NetworkSessionManager : MonoBehaviour
         return result;
     }
 
-    // ───────────────────────── 관 전환 (1관 ↔ 2관) ─────────────────────────
+    // 관 전환 (1관 <-> 2관)
 
-    /// <param name="targetHall">0 = 1관, 1 = 2관</param>
+    // targetHall: 0 = 1관, 1 = 2관
     public async Task<SwitchResult> SwitchHallAsync(int targetHall)
     {
         if (targetHall < 0 || targetHall >= HallCount) return SwitchResult.Failed;
@@ -280,9 +278,9 @@ public class NetworkSessionManager : MonoBehaviour
         }
     }
 
-    // ───────────────────────── 씬 이동 (SceneFader 훅) ─────────────────────────
+    // 씬 이동 (SceneFader 훅)
 
-    /// <summary>SceneFader가 씬을 로드하기 직전에 호출. true를 반환하면 SceneFader는 직접 LoadScene을 하지 않는다.</summary>
+    // SceneFader가 씬을 로드하기 직전에 호출. true를 반환하면 SceneFader는 직접 LoadScene을 하지 않는다.
     private bool HandleSceneChange(string sceneName)
     {
         if (_traveling || _switching) return true;
@@ -327,9 +325,9 @@ public class NetworkSessionManager : MonoBehaviour
         }
     }
 
-    // ───────────────────────── 접속 공통 로직 ─────────────────────────
+    // 접속 공통 로직
 
-    /// <summary>preferredHall부터 시도하고, 만석/CCU 초과/실패 시 다른 관으로 자동 전환한다.</summary>
+    // preferredHall부터 시도하고, 만석/CCU 초과/실패 시 다른 관으로 자동 전환한다.
     private async Task<JoinResult> ConnectAsync(string sceneName, int preferredHall, Action<string> onStatus)
     {
         IsJoining = true;
@@ -371,7 +369,7 @@ public class NetworkSessionManager : MonoBehaviour
         }
     }
 
-    /// <summary>지정한 관 하나에만 접속을 시도한다. 성공하면 아바타까지 스폰한다.</summary>
+    // 지정한 관 하나에만 접속을 시도한다. 성공하면 아바타까지 스폰한다.
     private async Task<AttemptResult> TryConnectHallAsync(int hall, string sceneName, int sceneIndex)
     {
         string baseName = hall == 1 ? sessionNameHall2 : sessionNameHall1;
@@ -419,7 +417,7 @@ public class NetworkSessionManager : MonoBehaviour
         switch (result.ShutdownReason)
         {
             case ShutdownReason.GameIsFull: return AttemptResult.Full;
-            case ShutdownReason.MaxCcuReached: return AttemptResult.CcuLimit; // 해당 App ID의 CCU 한도 초과 → 다른 관(App ID)은 가능
+            case ShutdownReason.MaxCcuReached: return AttemptResult.CcuLimit; // 해당 App ID의 CCU 한도 초과 -> 다른 관(App ID)은 가능
             default: return AttemptResult.Error;
         }
     }
@@ -436,7 +434,7 @@ public class NetworkSessionManager : MonoBehaviour
     private StartGameArgs BuildArgs(NetworkRunner runner, int hall, string sessionName, int sceneIndex)
     {
         // 세션이 "씬 하나"에 고정되므로 Fusion이 해당 씬을 로드하게 한다.
-        // (이미 그 씬이 열려 있으면 Scene Take-Over로 다시 로드하지 않는다 → 관 전환 시 위치 유지)
+        // (이미 그 씬이 열려 있으면 Scene Take-Over로 다시 로드하지 않는다 -> 관 전환 시 위치 유지)
         var sceneInfo = new NetworkSceneInfo();
         sceneInfo.AddSceneRef(SceneRef.FromIndex(sceneIndex), LoadSceneMode.Single);
 
@@ -451,7 +449,7 @@ public class NetworkSessionManager : MonoBehaviour
         };
     }
 
-    /// <summary>기본 PhotonAppSettings 에셋은 그대로 두고, 복사본의 AppIdFusion만 관별로 교체한다.</summary>
+    // 기본 PhotonAppSettings 에셋은 그대로 두고, 복사본의 AppIdFusion만 관별로 교체한다.
     private FusionAppSettings BuildAppSettings(int hall)
     {
         FusionAppSettings copy = PhotonAppSettings.Global.AppSettings.GetCopy();
@@ -460,7 +458,7 @@ public class NetworkSessionManager : MonoBehaviour
         return copy;
     }
 
-    /// <summary>Fusion의 씬 로드가 끝나고 목표 씬이 활성화될 때까지 기다린다(최대 20초).</summary>
+    // Fusion의 씬 로드가 끝나고 목표 씬이 활성화될 때까지 기다린다(최대 20초).
     private async Task WaitForSceneAsync(NetworkRunner runner, string sceneName)
     {
         var sceneManager = runner.SceneManager as NetworkSceneManagerDefault;
@@ -503,7 +501,7 @@ public class NetworkSessionManager : MonoBehaviour
         runner.Spawn(avatarPrefab, pos, Quaternion.Euler(0f, yaw, 0f), runner.LocalPlayer);
     }
 
-    // ───────────────────────── 종료/감시 ─────────────────────────
+    // 종료/감시
 
     public void Disconnect()
     {
@@ -519,7 +517,7 @@ public class NetworkSessionManager : MonoBehaviour
         _ = ShutdownRunnerAsync(r);
     }
 
-    /// <summary>현재 세션을 정리하고 Runner가 완전히 종료될 때까지 기다린다(관 전환/씬 이동용).</summary>
+    // 현재 세션을 정리하고 Runner가 완전히 종료될 때까지 기다린다(관 전환/씬 이동용).
     private async Task ShutdownCurrentAsync()
     {
         SessionEnding?.Invoke();
@@ -572,7 +570,7 @@ public class NetworkSessionManager : MonoBehaviour
 
     private float _avatarMissingSince = -1f;
 
-    /// <summary>세션 중인데 내 아바타가 없으면(씬 재로드 등으로 사라진 경우) 다시 스폰한다.</summary>
+    // 세션 중인데 내 아바타가 없으면(씬 재로드 등으로 사라진 경우) 다시 스폰한다.
     private void EnsureLocalAvatar()
     {
         if (IsBusy || _runner == null || !_runner.IsRunning) { _avatarMissingSince = -1f; return; }
@@ -594,7 +592,7 @@ public class NetworkSessionManager : MonoBehaviour
         if (runner != null) Destroy(runner.gameObject);
     }
 
-    // ───────────────────────── 유틸 ─────────────────────────
+    // 유틸
 
     private bool IsWorldScene(string sceneName)
     {
@@ -613,7 +611,7 @@ public class NetworkSessionManager : MonoBehaviour
         return -1;
     }
 
-    /// <summary>WebGL에서도 동작하는 대기(Task.Delay는 WebGL 스레드 제약으로 사용하지 않음).</summary>
+    // WebGL에서도 동작하는 대기(Task.Delay는 WebGL 스레드 제약으로 사용하지 않음).
     private static async Task DelayRealtime(float seconds)
     {
         float end = Time.realtimeSinceStartup + seconds;

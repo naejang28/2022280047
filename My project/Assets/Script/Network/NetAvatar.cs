@@ -1,15 +1,13 @@
-using Fusion;
+﻿using Fusion;
 using TMPro;
 using UnityEngine;
 
-/// <summary>
-/// 네트워크 아바타(다른 관람객에게 보이는 몸체 + 머리 위 닉네임).
-///
-/// 이동/카메라는 기존 1인칭 Player(FirstPersonMover)가 그대로 담당한다.
-/// StateAuthority(= 본인)는 이 아바타를 로컬 Player의 위치/방향에 맞춰 움직이고,
-/// NetworkTransform이 그 값을 다른 클라이언트에 전달한다.
-/// 본인 화면에서는 몸체/닉네임을 숨긴다(1인칭 카메라 가림 방지).
-/// </summary>
+// 네트워크 아바타(다른 관람객에게 보이는 몸체 + 머리 위 닉네임).
+//
+// 이동/카메라는 기존 1인칭 Player(FirstPersonMover)가 그대로 담당한다.
+// StateAuthority(= 본인)는 이 아바타를 로컬 Player의 위치/방향에 맞춰 움직이고,
+// NetworkTransform이 그 값을 다른 클라이언트에 전달한다.
+// 본인 화면에서는 몸체/닉네임을 숨긴다(1인칭 카메라 가림 방지).
 public class NetAvatar : NetworkBehaviour
 {
     [Header("Visual")]
@@ -28,26 +26,26 @@ public class NetAvatar : NetworkBehaviour
     [SerializeField] private UnityEngine.InputSystem.Key heartKey = UnityEngine.InputSystem.Key.H;
     [SerializeField] private float heartCooldown = 1f;
 
-    /// <summary>이 클라이언트가 조작하는(StateAuthority) 아바타. 세션 전환 시 Despawned에서 비워진다.</summary>
+    // 이 클라이언트가 조작하는(StateAuthority) 아바타. 세션 전환 시 Despawned에서 비워진다.
     public static NetAvatar Local { get; private set; }
 
-    /// <summary>채팅 수신 시 (보낸 사람 닉네임, 메시지). 로그 UI 등을 붙일 때 사용.</summary>
+    // 채팅 수신 시 (보낸 사람 닉네임, 메시지). 로그 UI 등을 붙일 때 사용.
     public static event System.Action<string, string> ChatReceived;
 
-    /// <summary>내가 하트를 보냈을 때(1인칭이라 내 아바타가 안 보이므로 HUD 피드백용).</summary>
+    // 내가 하트를 보냈을 때(1인칭이라 내 아바타가 안 보이므로 HUD 피드백용).
     public static event System.Action LocalHeartSent;
 
     [Networked, OnChangedRender(nameof(OnNicknameChanged))]
     public NetworkString<_32> Nickname { get; set; }
 
-    // ── 내가 그린 캐릭터 동기화(블록마다 NetworkObject 없이 압축 바이트 1묶음) ──
+    // 내가 그린 캐릭터 동기화(블록마다 NetworkObject 없이 압축 바이트 1묶음)
     [Networked, Capacity(BlockCharacterPacker.MaxPacked)]
     public NetworkArray<byte> CustomBlocks => default;
 
-    /// <summary>CustomBlocks에서 실제로 쓰는 길이. 0이면 기본 캐릭터.</summary>
+    // CustomBlocks에서 실제로 쓰는 길이. 0이면 기본 캐릭터.
     [Networked] public int CustomLength { get; set; }
 
-    /// <summary>캐릭터를 다시 보낼 때마다 증가. 바뀌면 상대 화면이 캐릭터를 다시 만든다.</summary>
+    // 캐릭터를 다시 보낼 때마다 증가. 바뀌면 상대 화면이 캐릭터를 다시 만든다.
     [Networked, OnChangedRender(nameof(OnCustomChanged))] public int CustomVersion { get; set; }
 
     private float _origCanvasY;   // 기본 상태 닉네임 캔버스 높이(원격 아바타의 캐릭터 복구용)
@@ -93,9 +91,9 @@ public class NetAvatar : NetworkBehaviour
         if (heartReaction != null) heartReaction.HideImmediate();
     }
 
-    // ───────────────────────── 채팅 ─────────────────────────
+    // 채팅
 
-    /// <summary>내 아바타 머리 위 말풍선으로 메시지를 보낸다(같은 세션 전원에게 RPC).</summary>
+    // 내 아바타 머리 위 말풍선으로 메시지를 보낸다(같은 세션 전원에게 RPC).
     public bool SendChat(string message)
     {
         if (!HasStateAuthority || Object == null || !Object.IsValid) return false;
@@ -125,7 +123,7 @@ public class NetAvatar : NetworkBehaviour
         return message;
     }
 
-    // ───────────────────────── 하트(♥) 리액션 ─────────────────────────
+    // 하트(♥) 리액션
 
     private float _nextHeartTime;
 
@@ -140,7 +138,7 @@ public class NetAvatar : NetworkBehaviour
         if (kb != null && kb[heartKey].wasPressedThisFrame) SendHeart();
     }
 
-    /// <summary>내 아바타 머리 위에 하트를 띄운다(같은 세션 전원에게 RPC). 버튼 UI에서도 호출할 수 있다.</summary>
+    // 내 아바타 머리 위에 하트를 띄운다(같은 세션 전원에게 RPC). 버튼 UI에서도 호출할 수 있다.
     public bool SendHeart()
     {
         if (!HasStateAuthority || Object == null || !Object.IsValid) return false;
@@ -194,7 +192,7 @@ private void LateUpdate()
         transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, _faceYaw, 0f));
     }
 
-    /// <summary>내 아바타 몸체는 3인칭일 때만 보인다(1인칭에서는 카메라를 가리므로 숨김).</summary>
+    // 내 아바타 몸체는 3인칭일 때만 보인다(1인칭에서는 카메라를 가리므로 숨김).
     private void SyncLocalVisibility()
     {
         if (!HasStateAuthority || visualRoot == null) return;
@@ -205,9 +203,9 @@ private void LateUpdate()
     }
 
 
-    // ───────────────────────── 내가 그린 캐릭터 동기화 ─────────────────────────
+    // 내가 그린 캐릭터 동기화
 
-    /// <summary>내 캐릭터를 전송한다. null/빈 배열이면 기본 캐릭터로 되돌림. 본인(StateAuthority)만 가능.</summary>
+    // 내 캐릭터를 전송한다. null/빈 배열이면 기본 캐릭터로 되돌림. 본인(StateAuthority)만 가능.
     public void PublishCustomCharacter(byte[] packed)
     {
         if (!HasStateAuthority || Object == null || !Object.IsValid) return;
@@ -256,7 +254,7 @@ private void LateUpdate()
         if (nicknameText != null) nicknameText.text = PlayerProfile.Sanitize(Nickname.ToString()) ?? "관람객";
     }
 
-    /// <summary>현재 씬의 로컬 Player(Tag: Player)의 발 위치와 바라보는 방향(yaw)을 구한다.</summary>
+    // 현재 씬의 로컬 Player(Tag: Player)의 발 위치와 바라보는 방향(yaw)을 구한다.
     public static bool TryGetLocalPose(out Vector3 position, out float yaw)
     {
         position = Vector3.zero;

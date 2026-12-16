@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
@@ -20,7 +20,7 @@ public class BookExitController : MonoBehaviour
 
     private bool playingEffect = false;
     private float timer = 0f;
-    private bool isInsideZone = false; // 💡 플레이어가 존(Zone) 콜라이더 안에 있는지 여부
+    private bool isInsideZone = false; // 플레이어가 존(Zone) 콜라이더 안에 있는지 여부
 
 
 
@@ -36,23 +36,21 @@ public class BookExitController : MonoBehaviour
         playingEffect = false;
     }
 
-    // 💡 플레이어가 존(Trigger Collider) 영역 안으로 들어왔을 때
+    // 플레이어가 존(Trigger Collider) 영역 안으로 들어왔을 때
     void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("Player") || other.name.Contains("Player"))
         {
             isInsideZone = true;
-            Debug.Log("책 존(Zone) 진입: E키 또는 마우스 클릭으로 상호작용 가능");
         }
     }
 
-    // 💡 플레이어가 존(Trigger Collider) 영역을 벗어났을 때
+    // 플레이어가 존(Trigger Collider) 영역을 벗어났을 때
     void OnTriggerExit(Collider other)
     {
         if (other.CompareTag("Player") || other.name.Contains("Player"))
         {
             isInsideZone = false;
-            Debug.Log("책 존(Zone) 이탈: 상호작용 불가");
         }
     }
 
@@ -62,20 +60,19 @@ public class BookExitController : MonoBehaviour
         if (playingEffect)
             return;
 
-        // 💡 존 안에 없을 때는 입력을 받지 않음
+        // 존 안에 없을 때는 입력을 받지 않음
         if (!isInsideZone)
             return;
 
-        // 1. 키보드 'E' 키 입력 확인
+        // 키보드 'E' 키 입력 확인
         bool ePressed = !InputLock.IsLocked && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
 
-        // 2. 마우스 좌클릭 입력 확인
+        // 마우스 좌클릭 입력 확인
         bool mouseClicked = !InputLock.IsLocked && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
 
-        // 💡 존 안에 있는 상태에서 E키나 마우스 클릭 중 하나라도 누르면 바로 종료 연출 시작!
+        // 존 안에 있는 상태에서 E키나 마우스 클릭 중 하나라도 누르면 바로 종료 연출 시작!
         if (ePressed || mouseClicked)
         {
-            Debug.Log("존 안에서 상호작용 입력 감지: 종료 연출 시작");
             StartExitEffect();
         }
     }
@@ -140,7 +137,6 @@ public class BookExitController : MonoBehaviour
         // 연출 시간이 끝났을 때 -> 게임 종료
         if (t >= 1f)
         {
-            Debug.Log("연출 완료: 씬 이동 실행 -> " + SceneName);
             SceneFader.Go(SceneName);
         }
     }

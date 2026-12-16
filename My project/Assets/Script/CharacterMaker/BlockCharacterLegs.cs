@@ -1,7 +1,7 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>다리 1개. Cells 번호는 y * Width + x. Pivot은 격자 좌표(고관절 = 맨 윗줄 가운데의 위쪽 가장자리).</summary>
+// 다리 1개. Cells 번호는 y * Width + x. Pivot은 격자 좌표(고관절 = 맨 윗줄 가운데의 위쪽 가장자리).
 public sealed class BlockLeg
 {
     public readonly List<int> Cells = new List<int>();
@@ -9,13 +9,11 @@ public sealed class BlockLeg
     public float Phase;   // 라디안. 번갈아 반대 박자
 }
 
-/// <summary>
-/// 정면 실루엣에서 다리만 자동으로 찾는다(팔/날개/꼬리는 찾지 않고 모두 몸통).
-///  - 맨 아래 줄부터 위로, 가로로 2덩어리 이상이면서 새 덩어리가 늘어나지 않는 구간이 다리.
-///  - 틈이 없고 키가 큰 모양이면 아래쪽을 반으로 나눠 다리 2개로 추정한다.
-///  - 다리 구간 밖의 칸(떨어진 조각 포함)은 몸통. 떨어진 조각은 가장 가까운 칸의 부위에 붙는다.
-/// 실루엣만 보므로 틀릴 수 있다. 다리를 못 찾으면 빈 목록(몸 전체가 정적).
-/// </summary>
+// 정면 실루엣에서 다리만 자동으로 찾는다(팔/날개/꼬리는 찾지 않고 모두 몸통).
+//  - 맨 아래 줄부터 위로, 가로로 2덩어리 이상이면서 새 덩어리가 늘어나지 않는 구간이 다리.
+//  - 틈이 없고 키가 큰 모양이면 아래쪽을 반으로 나눠 다리 2개로 추정한다.
+//  - 다리 구간 밖의 칸(떨어진 조각 포함)은 몸통. 떨어진 조각은 가장 가까운 칸의 부위에 붙는다.
+// 실루엣만 보므로 틀릴 수 있다. 다리를 못 찾으면 빈 목록(몸 전체가 정적).
 public static class BlockLegDetector
 {
     private const int W = BlockCharacterData.Width;
@@ -155,11 +153,9 @@ public static class BlockLegDetector
     }
 }
 
-/// <summary>
-/// 다리 Transform을 이동 속도에 맞춰 앞뒤로 흔든다(걷기/뛰기), 공중이면 다리를 접는다(점프). 멈추면 제자리로 돌아온다.
-/// 아바타의 실제 이동은 건드리지 않고 다리의 로컬 회전만 바꾼다. 속도는 월드 위치 변화에서 계산하므로
-/// 내 아바타와 다른 사람의 아바타에 똑같이 쓸 수 있다. 블록별 Rigidbody/Joint/Collider 없음.
-/// </summary>
+// 다리 Transform을 이동 속도에 맞춰 앞뒤로 흔든다(걷기/뛰기), 공중이면 다리를 접는다(점프). 멈추면 제자리로 돌아온다.
+// 아바타의 실제 이동은 건드리지 않고 다리의 로컬 회전만 바꾼다. 속도는 월드 위치 변화에서 계산하므로
+// 내 아바타와 다른 사람의 아바타에 똑같이 쓸 수 있다. 블록별 Rigidbody/Joint/Collider 없음.
 [DefaultExecutionOrder(200)]
 public sealed class BlockCharacterLegs : MonoBehaviour
 {
@@ -206,7 +202,7 @@ public sealed class BlockCharacterLegs : MonoBehaviour
         Pose(_legs, _phase, _amp, _cycle, _air);
     }
 
-    /// <summary>다리 회전을 한 번에 정한다. 게임 안(속도 기반)과 제작 화면의 다리 미리보기가 같은 식을 쓴다.</summary>
+    // 다리 회전을 한 번에 정한다. 게임 안(속도 기반)과 제작 화면의 다리 미리보기가 같은 식을 쓴다.
     public static void Pose(Transform[] legs, float[] phase, float amp, float cycle, float air)
     {
         for (int i = 0; i < legs.Length; i++)

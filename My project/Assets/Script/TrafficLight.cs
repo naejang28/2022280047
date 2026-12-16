@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 [System.Serializable]
 public class TrafficPhase
@@ -59,7 +59,7 @@ public class TrafficLight : MonoBehaviour
 
     void ApplyPhase(int i)
     {
-        // 1. 모든 단계의 라이트/오브젝트를 먼저 끔
+        // 모든 단계의 라이트/오브젝트를 먼저 끔
         foreach (var p in phases)
         {
             if (p.lights != null)
@@ -68,14 +68,14 @@ public class TrafficLight : MonoBehaviour
                 foreach (var o in p.objects) if (o != null) o.SetActive(false);
         }
 
-        // 2. 현재 단계의 것만 켬
+        // 현재 단계의 것만 켬
         var cur = phases[i];
         if (cur.lights != null)
             foreach (var l in cur.lights) if (l != null) l.enabled = true;
         if (cur.objects != null)
             foreach (var o in cur.objects) if (o != null) o.SetActive(true);
 
-        // 3. 머티리얼 교체
+        // 머티리얼 교체
         if (cur.material != null && targetRenderer != null)
         {
             var mats = targetRenderer.sharedMaterials;

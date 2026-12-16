@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -9,13 +9,13 @@ public class InteractZone : MonoBehaviour
     public bool lockMove;       // 체크하면 열린 동안 이동 멈춤
 
     [Header("Sound Delay Settings")]
-    public GameObject soundObject;        // 💡 딜레이 후 켤 사운드 오브젝트
-    public float soundDelay = 1.5f;       // 💡 사운드가 켜질 때까지의 딜레이 시간 (초)
-    public bool playOnlyOnce = true;      // 💡 true면 한 번만 재생, false면 매번 재생
+    public GameObject soundObject;        // 딜레이 후 켤 사운드 오브젝트
+    public float soundDelay = 1.5f;       // 사운드가 켜질 때까지의 딜레이 시간 (초)
+    public bool playOnlyOnce = true;      // true면 한 번만 재생, false면 매번 재생
     public bool soundOnClick = true;      // true면 존 안에서 마우스 좌클릭으로도 사운드 재생 (패널은 그대로)
 
     private bool playerNear;
-    private bool soundPlayed = false;     // 💡 이미 재생했는지 체크
+    private bool soundPlayed = false;     // 이미 재생했는지 체크
     private FirstPersonMover mover;
 
     private void Start()
@@ -107,7 +107,6 @@ private void Update()
         if (soundObject != null)
         {
             soundObject.SetActive(true);
-            Debug.Log("사운드 오브젝트 켜짐 (1회 재생)!");
         }
     }
 }
