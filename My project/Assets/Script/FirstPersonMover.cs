@@ -162,7 +162,7 @@ public class FirstPersonMover : MonoBehaviour
     void HandleLook()
     {
         transform.Rotate(0f, lookInput.x * lookSpeed, 0f);
-        pitch = Mathf.Clamp(pitch - lookInput.y * lookSpeed, -60f, 60f);
+        pitch = Mathf.Clamp(pitch - lookInput.y * lookSpeed, -85f, 85f);
         // ȸ���� HandleBob���� roll�� �Բ� ����
     }
 

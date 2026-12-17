@@ -42506,7 +42506,7 @@ MonoBehaviour:
   hitSpeed: 7
   upSpeed: 13
   maxSpeed: 22
-  hitReach: 0.8
+  hitReach: 0.5
   hitCooldown: 0.3
   respawnBelowY: -20
   respawnDistance: 300

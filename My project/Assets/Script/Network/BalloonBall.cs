@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Fusion;
 using TMPro;
 using UnityEngine;
@@ -32,7 +32,7 @@ public class BalloonBall : NetworkBehaviour
     [SerializeField] private float upSpeed = 13f;
     [SerializeField] private float maxSpeed = 22f;
     [Tooltip("공 표면에서 이 거리 안으로 들어오면 친 것으로 본다.")]
-    [SerializeField] private float hitReach = 0.8f;
+    [SerializeField] private float hitReach = 0.5f;
     [SerializeField] private float hitCooldown = 0.3f;
 
     [Header("Out of bounds")]
@@ -302,40 +302,42 @@ public class BalloonBall : NetworkBehaviour
         PhaseTimer = TickTimer.CreateFromSeconds(Runner, overSeconds);
     }
 
-    // 캐릭터 설정으로 만든 몸체의 크기를 플레이어 발 위치에 맞춰 돌려준다. 기본 캐릭터면 false.
-    private bool TryGetCustomBounds(out Bounds bounds)
+    // 내 화면의 시점에 맞는 판정 영역. 각 클라이언트가 자기 것을 판정해 RPC로 보내므로 시점/캐릭터가 달라도 된다.
+    // 1인칭: 눈높이 기준인 Player 캡슐. 3인칭: 화면에 보이는 몸체(CustomBody, 없으면 기본 Body).
+    private Bounds GetHitBounds()
     {
-        bounds = default;
-        NetAvatar avatar = NetAvatar.Local;
-        Transform body = avatar != null ? avatar.transform.Find("VisualRoot/CustomBody") : null;
-        if (body == null) return false;
+        Bounds p = _player.bounds;
+        if (!ThirdPersonCamera.IsActive || NetAvatar.Local == null) return p;
+
+        Transform root = NetAvatar.Local.transform.Find("VisualRoot");
+        if (root == null) return p;
+        Transform body = root.Find("CustomBody");
+        if (body == null) body = root.Find("Body");
+        if (body == null) return p;
 
         Renderer[] renderers = body.GetComponentsInChildren<Renderer>();
-        if (renderers.Length == 0) return false;
+        if (renderers.Length == 0) return p;
 
         Bounds visual = renderers[0].bounds;
         foreach (Renderer r in renderers) visual.Encapsulate(r.bounds);
 
         // 납작한 블록 몸체라 방향에 따라 판정이 달라지지 않게 가로/깊이는 큰 쪽을 쓴다.
         float width = Mathf.Max(visual.size.x, visual.size.z);
-        Bounds p = _player.bounds;
-        bounds = new Bounds(
+        return new Bounds(
             new Vector3(p.center.x, p.min.y + visual.size.y * 0.5f, p.center.z),
             new Vector3(width, visual.size.y, width));
-        return true;
     }
 
     // 로컬 플레이어가 공 근처에 오면 친 것으로 처리.
     private void CheckHit()
     {
-        // 커스텀 캐릭터는 보이는 크기로 판정한다. 크기가 다른 기본 캡슐과 공이 부딪히면
-        // (작은 캐릭터 위의 빈 공간에서 공이 걸려 터지는 등) 어긋나므로 그 충돌은 끈다.
-        bool custom = TryGetCustomBounds(out Bounds body);
-        Physics.IgnoreCollision(_col, _player, custom);
-        if (!custom) body = _player.bounds;
+        // 판정은 GetHitBounds만 담당한다. 캡슐 물리 충돌은 물리를 계산하는 마스터에게만 적용되고
+        // 보이는 크기와도 달라서(머리에 얹혀 게임 종료 등) 항상 끈다.
+        Physics.IgnoreCollision(_col, _player, true);
 
         if (Time.time < _nextHitTime) return;
 
+        Bounds body = GetHitBounds();
         Vector3 center = transform.position;
         Vector3 closest = body.ClosestPoint(center);
         Vector3 d = center - closest;
