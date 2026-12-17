@@ -82,7 +82,7 @@ private void BuildKeyHints()
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 0f);
         rt.anchoredPosition = new Vector2(-16f, 16f);
         var bg = _hints.GetComponent<Image>();
-        UiStyle.Rounded(bg, new Color(0.08f, 0.09f, 0.12f, 0.72f), 12f);
+        UiStyle.Rounded(bg, new Color(0.08f, 0.09f, 0.12f, 0.6f), 12f);
         bg.raycastTarget = false;
 
         // 카테고리(행) 사이에 구분선을 두는 세로 배치. 패널 크기는 내용에 맞춰 자동 결정.
